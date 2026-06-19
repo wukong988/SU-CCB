@@ -13,7 +13,7 @@
       "base_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
       "status": "ready",
       "merged_branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
-      "target_sha_after_merge": "59e1eaa7bb66549d6c8f2859b0530ed01a83dcfd",
+      "target_sha_after_merge": "4ccb7dbe45f7ec1990c14b14385e379d51ac1470",
       "merged_at": "2026-06-19T05:39:02.194Z",
       "merge": {
         "target_branch": "main",
@@ -21,15 +21,11 @@
         "canonical_sync": {
           "status": "committed",
           "committed": true,
-          "commitSha": "59e1eaa7bb66549d6c8f2859b0530ed01a83dcfd",
+          "commitSha": "4ccb7dbe45f7ec1990c14b14385e379d51ac1470",
           "paths": [
             "docs/.ccb/events/journal.jsonl",
-            "docs/00_文档地图.md",
-            "docs/.ccb/drafts/breakdown/cmqi4o7fac62964c720d4f59f.json",
             "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
-            "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
-            "docs/03_开发计划/界面交互升级优化-顶部项目条-技术设计.md",
-            "docs/03_开发计划/顶部常驻项目条-projectstrip-置顶-居左-组件-appshell-slot-接线-侧栏清理-测试-bc477b-开发任务.md"
+            "docs/00_文档地图.md"
           ],
           "allowlist": [
             "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
@@ -58,7 +54,7 @@
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:49:48.639Z",
+      "reopened_at": "2026-06-19T05:54:26.178Z",
       "last_error": null
     },
     {
@@ -83,7 +79,7 @@
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:49:48.639Z",
+      "reopened_at": "2026-06-19T05:54:26.178Z",
       "last_error": null
     },
     {
@@ -95,20 +91,20 @@
       "target_branch": "main",
       "base_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4",
       "status": "ready",
-      "merged_branch_sha": "407f2188f2dc415bc37a233431ef9e18c5d47574",
-      "target_sha_after_merge": "407f2188f2dc415bc37a233431ef9e18c5d47574",
+      "merged_branch_sha": "0376bd0624617ddde95e703ef501d828f9ef201c",
+      "target_sha_after_merge": "0376bd0624617ddde95e703ef501d828f9ef201c",
       "merged_at": "2026-06-19T05:39:02.421Z",
       "merge": {
         "target_branch": "main",
         "warnings": [],
         "canonical_sync": null,
-        "merge_stdout": "Updating 1efb812..407f218\nFast-forward\n web/src/App.tsx                                   |  13 +-\n web/src/components/layout/AppShell.spec.tsx       |  22 ++\n web/src/components/layout/AppShell.tsx            |   2 +\n web/src/components/layout/ProjectStrip.module.css | 256 ++++++++++++++++++++++\n web/src/components/layout/ProjectStrip.spec.tsx   |  97 ++++++++\n web/src/components/layout/ProjectStrip.tsx        | 184 ++++++++++++++++\n web/src/components/layout/Sidebar.spec.tsx        |   2 +-\n web/src/components/layout/Sidebar.tsx             |  17 +-\n web/src/lib/project-filter.spec.ts                |  89 ++++++++\n web/src/lib/project-filter.ts                     |  72 ++++++\n 10 files changed, 737 insertions(+), 17 deletions(-)\n create mode 100644 web/src/components/layout/ProjectStrip.module.css\n create mode 100644 web/src/components/layout/ProjectStrip.spec.tsx\n create mode 100644 web/src/components/layout/ProjectStrip.tsx\n create mode 100644 web/src/lib/project-filter.spec.ts\n create mode 100644 web/src/lib/project-filter.ts\n",
+        "merge_stdout": "Updating 407f218..0376bd0\nFast-forward\n web/src/components/layout/ProjectStrip.module.css | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
         "merge_stderr": ""
       },
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:49:48.639Z",
+      "reopened_at": "2026-06-19T05:54:26.178Z",
       "last_error": null
     },
     {
@@ -133,7 +129,7 @@
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:49:48.639Z",
+      "reopened_at": "2026-06-19T05:54:26.178Z",
       "last_error": null
     }
   ],
@@ -182,5 +178,5 @@
   },
   "last_error": null,
   "created_at": "2026-06-18T16:41:16.452Z",
-  "updated_at": "2026-06-19T05:49:48.639Z"
+  "updated_at": "2026-06-19T05:54:26.178Z"
 }
