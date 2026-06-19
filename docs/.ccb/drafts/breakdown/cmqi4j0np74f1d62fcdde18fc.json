@@ -4,7 +4,7 @@
   "carrier_task_key": "claude-plugin审计整改清理",
   "base_task_revision": null,
   "generated_at": "2026-06-19T04:06:33.128Z",
-  "updated_at": "2026-06-19T05:10:06.358Z",
+  "updated_at": "2026-06-19T08:43:11.907Z",
   "generated_by": "ai_session",
   "generation_source": {
     "cc_agent": "slot2_claude",
@@ -70,6 +70,39 @@
       "implementation_owner": "ccb_codex",
       "dependencies": [],
       "include": true
+    },
+    {
+      "section_id": "pr6-reactivate-registry-epic-cleanup",
+      "order": 6,
+      "title": "登记一致性：reactivate 补进 lifecycle/transition-table + 删 Epic 残留 + no-op 测试（M1+M2+L2）",
+      "summary": "登记一致性修复：reactivate 补进 requirement_lifecycle.yaml + transition-table、删 transition-table 的 Epic 旧协议残留、补 reactivate no-op 测试；纯登记/文档 + 1 测试，无运行时行为变更。",
+      "spec_section_md": "## 任务概述\n\n修复深审 **M1 + M2 + L2**（登记一致性）：把 `requirement.reactivate` 补进 canonical 生命周期登记，清掉 transition-table 的 Epic 旧协议残留，补 reactivate no-op 专测。**纯 kernel 登记/文档 + 1 测试，无运行时行为变更**（reactivate 的 guard 逻辑深审已确认正确）。在专用插件空间 `su-ccb-claude-plugin-req-cmqi4j0np74f1d62fcdde18fc`（branch ccb/req-，ffbbe08 之上）执行。\n\n## 任务分解\n\n1. **M1-lifecycle**：`references/kernel/lifecycles/requirement_lifecycle.yaml` 加一条 transition（与 defer/cancel 同构），表达 `cancelled/deferred → planning`，trigger `user_reactivate`，引用 guard `requirement_reactivate_status_protection`。\n2. **M1-table**：`references/kernel/registries/transition-table.md` 的 requirement 生命周期段加对应 reactivate 条目（对齐 §里 defer/cancel 的写法），标 guard。\n3. **M2-epic**：删 `transition-table.md` §2.10「Epic lifecycle Transitions（v0.5.0）」整段（退役协议残留；Console 镜像此表）。删后跨仓 grep `epic__`/`epic_status`/`task.kind.*epic` 在 transition-table 应为 0、无其它处引用这些 epic transition id。\n4. **L2-test**：`lib/requirement-cancel/__tests__/requirement-cancel.test.mjs` 补一条 reactivate-from-`planning` no-op 专测（对称已有的 defer-deferred no-op）。\n\n## 验收标准\n\n- [ ] `requirement_lifecycle.yaml` 与 `transition-table.md` 均含 reactivate transition；transition-table 无 Epic 段；`grep -nE \"epic__|epic_status\" transition-table.md` = 0。\n- [ ] `python3 references/kernel/tools/lint_all.py` 通过；`node --test lib/requirement-cancel/__tests__/requirement-cancel.test.mjs` 全绿（含新 no-op）。\n- [ ] reactivate 的 guard/policy/runtime 逻辑**未改动**（只补登记+测试）。\n\n## 边界 / 不做项\n\n不改 reactivate 的 guard/运行时行为（已正确）；不动其它 transition。owner：ccb_codex。",
+      "priority": "medium",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "section_id": "pr7-validator-convergence",
+      "order": 7,
+      "title": "校验器收敛：堵需求精简写入 latent landmine + generated-validator 与 runtime 对齐（M3）",
+      "summary": "校验器收敛（M3，即 Y6 全收敛）：堵 requirement 精简写入的 latent landmine、让 generated-validator 与 runtime 对齐、修空对象合法的测试；保守优先。",
+      "spec_section_md": "## 任务概述\n\n修复深审 **M3**（校验器收敛 —— 即 Y6 当时选\"最小安全版\"未做的全收敛）：消除 generated-validator 与 runtime 的潜在分歧，重点堵住\"需求精简写入\"这个最高风险 latent landmine。**保守优先：不确定就只加防护 + 文档化，不激进重写运行校验。** 在 ccb/req-（ffbbe08 之上）执行。\n\n## 任务分解\n\n1. **最高风险 latent（requirement-md-frontmatter）**：runtime `validateRequirementFrontmatter`（`lib/runtime/schema-validate.mjs:97-102`）无条件要 `analysis_input_hash` + `analysis_applied_at`，而 cancel/defer/reactivate 写的是 status-only 文档（`lib/capability-outcome/.../state-effects.mjs:99-103`，无 schemaName 故现在不触发）。给\"需求生命周期精简写入\"加防护：让该校验对 status-only / pre-analysis 文档不硬性要这两字段（区分 analysis-applied vs status-only 模式），**确保未来即便有人把 `schema_valid{requirement-md-frontmatter}` 接进需求 lifecycle policy 也不会把\"分析前创建的需求\"在取消/暂缓/重新激活时炸掉**。\n2. **generated-validator 收敛**：让 `lib/anchor-dispatch/generated-validator.mjs` 真正消费 `max_bytes/max_depth` + `*_b64` ban；`lib/docs-structure-contract/generated-validator.mjs` 真正校验 `human_docs` 嵌套必填——与 runtime/schema 对齐。**不改其 ADR-0026 跨运行时基线用途**（Console 仍从 kernel schema 生成）。\n3. **修测试**：`lib/generated/__tests__/generated-validators.test.mjs` 把\"空对象 = 合法 docs-structure-contract\"的断言改为反映 schema 必填（不再掩盖契约破损）。\n\n## 验收标准\n\n- [ ] 无 live 回归：分析已应用的需求 / 正常 draft 仍通过；status-only 写入正确放行。\n- [ ] generated-validator 与 runtime 对同一输入判定一致（或差异有据且不在 live gate）。\n- [ ] `node --test` 相关 plugin lib 测试全绿——**不要跑 su-oriel server test（清 dev.db）**；plugin lint 通过。\n\n## 边界 / 不做项\n\n不改 ADR-0026 跨运行时契约用途；保守优先，不激进重写运行时校验栈。owner：ccb_codex。",
+      "priority": "medium",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "section_id": "pr8-defer-reactivate-doc-align",
+      "order": 8,
+      "title": "skill 文档对齐：su-defer/su-reactivate 子任务口径 + 删重复样板（L1）",
+      "summary": "skill 文档对齐（L1）：su-defer/su-reactivate 顶部去掉子任务宣称对齐正文、删 2 处残留重复样板；纯文档。",
+      "spec_section_md": "## 任务概述\n\n修复深审 **L1**（skill 文档对齐）：su-defer / su-reactivate 顶部仍宣称支持子任务（task_id）但正文禁止 → 对齐；删 2 处残留的重复样板。**纯文档，无行为变更。** 在 ccb/req-（ffbbe08 之上）执行。\n\n## 任务分解\n\n1. **口径对齐**：`skills/su-defer/SKILL.md` 与 `skills/su-reactivate/SKILL.md` 的 description / 第 1 节意图 / 第 3 节触发约定（顶部）去掉\"或子任务\"/`task_id` 的宣称，或显式标注\"子任务路径暂不支持（需补 `subtask.defer`/`subtask.reactivate` 契约后才开放）\"，与正文\"task_id 入口无 capability outcome、必须停止升级\"一致。消除会诱导 agent 走死路的矛盾。\n2. **删残留重复样板**：这两个 skill 的 §4 在\"遵循 `…/plugin-independent-operation.md`\"指针**之后又保留了整段被收敛的样板**（深审 finding：指针 + 全文副本并存）。删掉重复全文，对齐其它 13 个 skill 的\"指针替换正文\"做法。\n\n## 验收标准\n\n- [ ] 两 skill 顶部与正文对\"子任务\"的口径一致，无误导入口。\n- [ ] §4 只剩指针、无重复全文（`grep \"定位上下文时先读\" skills/su-defer/SKILL.md skills/su-reactivate/SKILL.md` 各 0）。\n- [ ] plugin lint 通过；`node --test` 两 skill 的测试绿。\n\n## 边界 / 不做项\n\n纯文档对齐，不改 defer/reactivate 的行为/触发/级联。owner：ccb_codex。",
+      "priority": "low",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
     }
   ],
   "requirement_id": "cmqi4j0np74f1d62fcdde18fc",
@@ -96,11 +129,39 @@
       "at": "2026-06-19T05:10:06.358Z",
       "actor": "user",
       "action": "status_changed"
+    },
+    {
+      "at": "2026-06-19T08:43:10.880Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "重开以追加深审整改 follow-up 任务(M1-M3/L1)"
+    },
+    {
+      "at": "2026-06-19T08:43:11.034Z",
+      "actor": "ai",
+      "action": "edited"
+    },
+    {
+      "at": "2026-06-19T08:43:11.159Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "深审整改 follow-up 进入审查"
+    },
+    {
+      "at": "2026-06-19T08:43:11.265Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "用户授权追加深审整改任务(M1-M3/L1)"
+    },
+    {
+      "at": "2026-06-19T08:43:11.907Z",
+      "actor": "user",
+      "action": "status_changed"
     }
   ],
-  "approved_at": "2026-06-19T05:10:05.355Z",
+  "approved_at": "2026-06-19T08:43:11.265Z",
   "approved_by": "user",
-  "consumed_at": "2026-06-19T05:10:06.358Z",
+  "consumed_at": "2026-06-19T08:43:11.907Z",
   "consumed_by": "ccb_claude",
-  "consumed_from_hash": "62a8ada5eb3231390b3b9f5a69d099cef73fe938b4fe7e5a13f9f5fe7ce6e1dc"
+  "consumed_from_hash": "79008aad5599c7ab9337a9ce6e5f7163400301d0fb80392b6546ae69a1a76e24"
 }

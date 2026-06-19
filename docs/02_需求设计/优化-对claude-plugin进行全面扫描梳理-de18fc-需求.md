@@ -2,7 +2,7 @@
 id: cmqi4j0np74f1d62fcdde18fc
 title: "优化：对claude-plugin进行全面扫描梳理"
 doc_type: requirement
-status: planning
+status: delivered
 created: 2026-06-17T13:45:47.797Z
 analysis_input_hash: e7a152361ba0c04935f172a76331d53b6f7d1afa543a5d47b95e13eaeae2ad2f
 analysis_applied_at: 2026-06-17T14:10:57.972Z
@@ -166,3 +166,21 @@ expression_spec: v1
 - 原话「claude-plugin」我**界定为 `su-ccb-claude-plugin/` 仓**为清理范围，codex-skills / Console 仅作只读消费者证据（用户确认）。
 - 原话「是否过重」未给标准，我**以 3 轴（上下文 / 维护 / 流程）操作化**，明确排除「代码行数」作为单一判据——这是对「过重」的收敛解读，可能窄于用户朴素印象，故在此显式标注。
 - 原话「全面扫描」我**操作化为「处置矩阵覆盖 4 维度 + 逐项字段完整」的可验收口径**，而非逐文件穷举式扫描；若用户要逐文件穷举可在技术设计调整。
+
+## 归档记录（2026-06-19, delivered）
+
+> ⚠️ **归档内容已被修订（重要）**：本需求**实际交付范围超出原 B+ 规划**。BR1/D1 原定「本需求不删改、只出报告+矩阵+follow-up」，但执行中经用户逐步明确授权扩大——用户触发 `su-batch` 直接执行清理、要求与 Codex 做深度 review、并明确「为什么不一起处理」——故本需求**直接完成了清理 + 修复 + 收尾**，而非仅出报告。这是经用户在执行中扩大的范围，非偏离。
+
+**完成内容**：审计（4 维度 + 处置方法学）→ 清理批 pr1-5（删 6 废弃存根 + 3 退役文档、收编重复到 3 共享文件、清旧 schema 字段、删死码、defer/reactivate 治理收口）→ **深审 1**（挖出 M1 reactivate 漏登记 / M2 Epic 残留 / M3 校验器分歧）→ 修复 pr6-8 → **深审 2**（发现修复不彻底）→ 收尾 cb81250（M2/M3 真闭合）→ **深审 3**（确认 plugin sound）→ 零残留 bf45f19（登记表对齐 runtime、删死常量、docs-structure 收口、ISO 文档化）。
+
+**验证证据**：3 轮 Codex + 子进程深审独立收敛于「plugin 运行层 SOUND、无 blocker/high、状态机五源一致」；各轮 plugin 测试绿（57→70→105）、`lint_all.py` ALL_GREEN、生成器 regen deterministic；全部落地本地 plugin `main=bf45f19` + SU-CCB gitlink 同步；4 个实施空间已 cleanup、需求 finalize=delivered。
+
+**未覆盖 / 剩余风险（如实）**：① 全部成果**仅本地、未 push**（plugin ahead 6 / SU-CCB ahead 16）；② **Console（su-oriel）的 .ts 校验器副本待其自身重新生成**才恢复 ADR-0026 跨运行时一致（独立子模块，不在本仓）；③ 一处 runtime 时间戳校验**有意保留宽松**（canonical 为 strict，已加注释说明，未强收紧以免误伤现有数据）；④ `agent-group` 一个脆弱测试读 live `.ccb/ccb.config`（与本需求无关）。
+
+**后续建议**：① push（用户闸门）；② su-oriel 重新生成 Console 校验器；③ **Y1「协作流程按风险分级」**——这是本审计认定的最大真问题（每改都走全套重协作），D1 之后未单独立项，建议另立需求；④ 可选：脆弱测试改 fixture。
+
+**4 锚点反思**：
+- **同意**：反复深审值回票价——深审 2 抓出深审 1 没修彻底、深审 3 确认收敛；纯文档/死码项不该用「怕修-审循环」挡掉（已在零残留轮收口）。
+- **不同意**：不为追求 runtime/schema/generated/Console「四方完美一致」继续开第 4 轮——live 已 sound，剩余是 latent/外仓，边际收益低。
+- **盲点**：两次差点凭假设的 API/返回 shape 误判「坏了」（merge gitlink、M3 校验器 `{ok}` vs `{valid}`）；ad-hoc 执行 pr6-8 后忘写 dev_task 终态，导致被二次 batch 触发。
+- **接下来**：本需求 delivered 收口；push 与 follow-up 立项交用户。

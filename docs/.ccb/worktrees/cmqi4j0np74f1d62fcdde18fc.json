@@ -1,7 +1,7 @@
 {
   "schema_version": "requirement-worktree-v0.2",
   "requirement_id": "cmqi4j0np74f1d62fcdde18fc",
-  "aggregate_status": "ready",
+  "aggregate_status": "archived",
   "spaces": [
     {
       "space_id": "root",
@@ -11,13 +11,55 @@
       "branch": "ccb/req-cmqi4j0np74f1d62fcdde18fc",
       "target_branch": "main",
       "base_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
+      "target_sha_after_merge": "d32b7f8ae5d60448ecc162d21b20c1c711dd0fdb",
+      "merged_at": "2026-06-19T07:17:28.042Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": {
+          "status": "committed",
+          "committed": true,
+          "commitSha": "d32b7f8ae5d60448ecc162d21b20c1c711dd0fdb",
+          "paths": [
+            "docs/.ccb/events/journal.jsonl",
+            "docs/00_文档地图.md",
+            "docs/.ccb/drafts/breakdown/cmqi4j0np74f1d62fcdde18fc.json",
+            "docs/.ccb/worktrees/cmqi4j0np74f1d62fcdde18fc.json",
+            "docs/02_需求设计/优化-对claude-plugin进行全面扫描梳理-de18fc-需求.md",
+            "docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md",
+            "docs/03_开发计划/删废弃孤儿-退役历史文档-g2-g3-619d53-开发任务.md",
+            "docs/03_开发计划/收敛校验双实现-删死代码-y6-y7-先核验-bf3573-开发任务.md",
+            "docs/03_开发计划/收编重复文本-拍板扫描段-skill-boilerplate-节点套话-g1-g4-y2-a75c31-开发任务.md",
+            "docs/03_开发计划/治理收口-defer-reactivate-走受治理-lib-y5-隐患修复-bec2b2-开发任务.md",
+            "docs/03_开发计划/清旧-schema-标记-字段-y3-y4-先核验-console-090bab-开发任务.md"
+          ],
+          "allowlist": [
+            "docs/02_需求设计/优化-对claude-plugin进行全面扫描梳理-de18fc-需求.md",
+            "docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md",
+            "docs/03_开发计划/删废弃孤儿-退役历史文档-g2-g3-619d53-开发任务.md",
+            "docs/03_开发计划/收敛校验双实现-删死代码-y6-y7-先核验-bf3573-开发任务.md",
+            "docs/03_开发计划/收编重复文本-拍板扫描段-skill-boilerplate-节点套话-g1-g4-y2-a75c31-开发任务.md",
+            "docs/03_开发计划/治理收口-defer-reactivate-走受治理-lib-y5-隐患修复-bec2b2-开发任务.md",
+            "docs/03_开发计划/清旧-schema-标记-字段-y3-y4-先核验-console-090bab-开发任务.md",
+            "docs/00_文档地图.md",
+            "docs/.ccb/events/journal.jsonl",
+            "docs/.ccb/worktrees/cmqi4j0np74f1d62fcdde18fc.json",
+            "docs/.ccb/drafts/breakdown/cmqi4j0np74f1d62fcdde18fc.json"
+          ],
+          "tolerated_paths": [
+            "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json"
+          ]
+        },
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-19T13:52:19.122Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -30,13 +72,22 @@
       "branch": "ccb/req-cmqi4j0np74f1d62fcdde18fc",
       "target_branch": "main",
       "base_sha": "e01496dcd3affab144e0395633dea5295f3be713",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "ffbbe0848cf9632fe0c3452679d6eea30bff5fc1",
+      "target_sha_after_merge": "ffbbe0848cf9632fe0c3452679d6eea30bff5fc1",
+      "merged_at": "2026-06-19T07:17:28.236Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "Updating e01496d..ffbbe08\nFast-forward\n CHANGELOG.md                                       |   2 +-\n lib/capability-outcome/__tests__/policy.test.mjs   |  10 +\n lib/capability-outcome/generated-policy.mjs        |  27 ++\n lib/capability-outcome/index.mjs                   |  18 ++\n .../__tests__/generated-validators.test.mjs        |  44 ++++\n .../__tests__/requirement-cancel.test.mjs          | 137 +++++++++-\n lib/requirement-cancel/index.mjs                   | 286 +++++++++++++++++++++\n lib/worktree/__tests__/worktree.test.mjs           | 100 -------\n lib/worktree/index.mjs                             |  13 -\n references/kernel-upgrade-guide-v0.5.0.md          |  41 ---\n references/kernel/README.md                        |   3 +\n references/kernel/capabilities/global.yaml         |  22 ++\n references/kernel/capability-outcome-policy.yaml   |  18 ++\n references/kernel/nodes/archive.node.md            |  15 +-\n references/kernel/nodes/dispatch.node.md           |  15 +-\n references/kernel/nodes/implementation.node.md     |   5 +-\n .../kernel/nodes/requirement_analysis.node.md      |   7 +-\n references/kernel/nodes/review.node.md             |  15 +-\n references/kernel/nodes/task_breakdown.node.md     |   5 +-\n references/kernel/nodes/technical_design.node.md   |   5 +-\n references/kernel/registries/guard-registry.md     |  10 +-\n .../kernel/registries/node-handbook-conventions.md |  27 ++\n .../kernel/registries/node-manifest-schema.yaml    |   2 +-\n .../kernel/registries/paiban-scan-convention.md    |  24 ++\n .../registries/plugin-independent-operation.md     |  15 ++\n .../kernel/schemas/anchor-dispatch.schema.yaml     |   3 +-\n .../schemas/docs-structure-contract.schema.yaml    |   3 +-\n references/kernel/state-schema.yaml                |  78 +-----\n references/kernel/tools/lint_manifest.py           |  11 +-\n references/plugin-version-matrix.md                |  15 --\n references/task-hierarchy-model.md                 |  48 ----\n skills/requirement-reanalyze/SKILL.md              |   2 +-\n skills/su-approve/SKILL.md                         |   2 +-\n .../su-archive/__tests__/su-archive-skill.test.mjs |   1 -\n skills/su-archive/references/sc-integration.md     |  15 --\n skills/su-cancel/SKILL.md                          |   2 +-\n skills/su-defer/SKILL.md                           |  41 ++-\n skills/su-dispatch/SKILL.md                        |   4 +-\n skills/su-dispatch/references/sc-integration.md    |  10 -\n skills/su-flow/SKILL.md                            |   2 +-\n skills/su-init/references/sc-integration.md        |  13 -\n skills/su-materialize-requirement/SKILL.md         |  12 +-\n skills/su-plan/SKILL.md                            |   2 +-\n skills/su-plan/references/sc-integration.md        |  30 ---\n skills/su-quick-archive/SKILL.md                   |   6 +-\n .../__tests__/su-quick-archive-skill.test.mjs      |   2 +-\n skills/su-reactivate/SKILL.md                      |  41 ++-\n skills/su-reconcile/SKILL.md                       |   2 +-\n skills/su-resume/SKILL.md                          |   2 +-\n skills/su-resume/references/sc-integration.md      |  10 -\n skills/su-review/SKILL.md                          |   2 +-\n skills/su-review/references/sc-integration.md      |  16 --\n skills/su-revise-breakdown/SKILL.md                |   4 +-\n skills/su-status/SKILL.md                          |   2 +-\n 54 files changed, 770 insertions(+), 477 deletions(-)\n delete mode 100644 references/kernel-upgrade-guide-v0.5.0.md\n create mode 100644 references/kernel/registries/node-handbook-conventions.md\n create mode 100644 references/kernel/registries/paiban-scan-convention.md\n create mode 100644 references/kernel/registries/plugin-independent-operation.md\n delete mode 100644 references/plugin-version-matrix.md\n delete mode 100644 references/task-hierarchy-model.md\n delete mode 100644 skills/su-archive/references/sc-integration.md\n delete mode 100644 skills/su-dispatch/references/sc-integration.md\n delete mode 100644 skills/su-init/references/sc-integration.md\n delete mode 100644 skills/su-plan/references/sc-integration.md\n delete mode 100644 skills/su-resume/references/sc-integration.md\n delete mode 100644 skills/su-review/references/sc-integration.md\n",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-19T13:52:19.341Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "bf45f199c678700369ada2b2a8b33bc91552a449"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -49,13 +100,22 @@
       "branch": "ccb/req-cmqi4j0np74f1d62fcdde18fc",
       "target_branch": "main",
       "base_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4",
+      "target_sha_after_merge": "84f579b68562a296c057b61ce6d0208b9d337e47",
+      "merged_at": "2026-06-19T07:17:28.325Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-19T13:52:19.496Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -68,13 +128,22 @@
       "branch": "ccb/req-cmqi4j0np74f1d62fcdde18fc",
       "target_branch": "main",
       "base_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "target_sha_after_merge": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "merged_at": "2026-06-19T07:17:28.404Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-19T13:52:19.623Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -87,10 +156,10 @@
       "from_space": "su-ccb-claude-plugin",
       "to_space": "root",
       "submodule_path": "su-ccb-claude-plugin",
-      "status": "pending",
-      "synced_commit_sha": null,
+      "status": "synced",
+      "synced_commit_sha": "f3954ff151f0eaf18b68e881307517a0d6a37272",
       "noop": false,
-      "synced_at": null,
+      "synced_at": "2026-06-19T07:17:28.634Z",
       "last_error": null
     },
     {
@@ -99,10 +168,10 @@
       "from_space": "su-oriel",
       "to_space": "root",
       "submodule_path": "su-oriel",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "84f579b68562a296c057b61ce6d0208b9d337e47",
+      "noop": true,
+      "synced_at": "2026-06-19T07:17:28.805Z",
       "last_error": null
     },
     {
@@ -111,10 +180,10 @@
       "from_space": "su-ccb-codex-skills",
       "to_space": "root",
       "submodule_path": "su-ccb-codex-skills",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "noop": true,
+      "synced_at": "2026-06-19T07:17:28.974Z",
       "last_error": null
     }
   ],
@@ -125,5 +194,5 @@
   },
   "last_error": null,
   "created_at": "2026-06-19T05:20:08.167Z",
-  "updated_at": "2026-06-19T05:20:09.431Z"
+  "updated_at": "2026-06-19T13:52:19.685Z"
 }
