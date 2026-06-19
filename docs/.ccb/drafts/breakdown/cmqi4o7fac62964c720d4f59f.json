@@ -1,0 +1,67 @@
+{
+  "schema_version": "breakdown-draft-v0.2",
+  "status": "consumed",
+  "carrier_task_key": "界面交互升级优化-顶部项目条",
+  "base_task_revision": null,
+  "generated_at": "2026-06-17T14:36:33.389Z",
+  "updated_at": "2026-06-18T16:08:05.215Z",
+  "generated_by": "ai_session",
+  "generation_source": {
+    "cc_agent": "slot1_claude",
+    "ccb_job_id": "job_478a0b0be30d"
+  },
+  "plan": {
+    "title": "顶部常驻项目条（界面交互升级优化）",
+    "summary": "在 su-oriel 控制台 AppShell 最顶新增一条居左的常驻 ProjectStrip：项目 chips 从左排开、当前高亮、点击即切（复用 handleSelectProject 走 URL 导航）、条尾固定＋新建、溢出浅色更多搜索；移除侧栏底部旧新建按钮，现有顶栏下移到项目条之下。纯前端，不改数据/接口/依赖。单片交付（UX 原子）。",
+    "spec_outline_md": "## 交付概要\n\n需求 cmqi4o7…d4f59f「界面交互升级优化」：把控制台「项目」从藏在侧栏（底部 ghost 新建按钮 + 顶部下拉切换）提升为 **AppShell 最顶一条居左的常驻项目条**、依次排开、点一下即切。依据技术设计 `docs/03_开发计划/界面交互升级优化-顶部项目条-技术设计.md`（含「十一、界面与交互设计」）。\n\n## 切片（1 片 · UX 原子）\n\n- `pr1-project-strip`：项目过滤纯函数 + ProjectStrip 组件（居左 chips / 高亮 / 状态点 / 浅色更多搜索 / 条尾＋新建 / 键盘 a11y / 响应式）+ AppShell **置顶** slot + ConsoleLayout 接线 + 侧栏清理 + 测试，作为一个内聚交付单元（单 PR，owner=ccb_codex）。\n\n## 为什么 1 片不是 2/3 片（拆分反思 · 4 锚点）\n\n- **我同意的**（与 Codex 一致）：UX 原子交付，核心改动共享 `projects / selectedProjectId / onSelectProject / onCreateProject` 同一组契约；拆 PR 不降冲突面，反而制造「条上了没接线 / 删了旧入口没新入口 / helper 没人用」的中间态。\n- **我不同意 / 收窄的**：仍抽 `project-filter` 纯函数共享（防匹配规则两处漂移），但不抽整个 popover 组件（侧栏深色 vs 顶部浅色，强共用 = 参数地狱）。\n- **我的盲点**（已纳入验收）：当前 pin 集合边界、浅色 popover 键盘 a11y、窄屏收起、空态主按钮、AppShell slot 顺序（**置顶**）。\n- **接下来**：草案待用户审查 → materialize → dispatch 给 ccb_codex。\n\n## 用户审查修正（v1.1）\n\n- **项目条置顶**：原定 topbar 之下，用户指出「项目是顶层（URL `/projects/:id/...`）、面包屑是项目内位置」，改为项目条在最顶、面包屑下移。\n- **居左**（非居中）：变长切换器位置稳定、合标签惯例、与左侧栏对齐。\n- 样式 / 交互已深化并用户确认（见技术设计十一），依据现有 `tokens.css`（绿=当前）。\n\n## 共享约束 / 不可碰边界\n\n- 切换只走 `handleSelectProject`（不 set store，保 URL-scoped 不变式）。\n- 保留侧栏下拉切换 + 首页项目网格及其新建按钮。\n- 当前项目恒 pin 可见；纯前端，不改数据 / 接口 / 依赖；v1 不动顶栏内容（搜索/设置仍在下移后的 topbar）。\n\n## 必问扫描\n\n无新增用户拍板项：纯切已确认范围，不改交付范围 / owner / 业务规则；不引依赖、不改 schema/API、无 migration / 成本 / 合规。UX 方向与样式已由用户拍板确认。协商：CCB consult `job_478a0b0be30d`（执行可行性，answered）。\n\n## 不做项\n\n- 不改数据 / 接口 / 依赖；不删侧栏下拉与首页网格新建；v1 不做最近排序 / 不做按宽度自动塞满；不抽完整共享 popover；不并入顶栏全局工具。\n"
+  },
+  "subtasks": [
+    {
+      "section_id": "pr1-project-strip",
+      "order": 1,
+      "title": "顶部常驻项目条 ProjectStrip（置顶·居左）：组件 + AppShell slot + 接线 + 侧栏清理 + 测试",
+      "summary": "实现顶部项目条整套前端交付：项目过滤纯函数 + ProjectStrip 组件（居左 chips/高亮 aria-current/点击切换/当前 pin/状态点/浅色更多搜索/＋新建/键盘 a11y/响应式）+ AppShell 置顶 slot（topbar 之上）+ ConsoleLayout 接线 + 移除侧栏 footer 新建按钮 + 测试。",
+      "spec_section_md": "## 任务概述\n\n把 su-oriel 控制台的「项目」做成 **AppShell 最顶一条居左的常驻项目条**：项目像浏览器标签那样从左排开、当前高亮、点一下就切；条尾固定「＋新建项目」；移除侧栏底部那个埋着的旧新建按钮；现有顶栏（面包屑+搜索+设置）整体下移到项目条**之下**。纯前端，复用现有切换 handler 与建项目弹窗，不改数据 / 接口 / 依赖。依据技术设计 `docs/03_开发计划/界面交互升级优化-顶部项目条-技术设计.md`（含「十一、界面与交互设计」）。这是一个 UX 原子交付（单 PR）。\n\n> 术语：**居左** = 项目从左侧起向右排（非居中）；**pin** = 当前项目强制显示在条上（即便排在可见数量之外）；**URL-scoped 不变式** = 当前项目由网址决定，组件不能自己 set store。\n\n## 任务分解（建议执行顺序）\n\n1. `[NEW] su-oriel/web/src/lib/project-filter.ts`：抽项目过滤纯函数（name/localPath 大小写不敏感 + trim keyword）；`Sidebar.tsx` 的 `filteredProjects` 改调它（零行为变化）。\n2. `[NEW] su-oriel/web/src/components/layout/ProjectStrip.tsx`（受控，props：`projects, selectedProjectId, loading, onSelectProject, onCreateProject`）：\n   - **居左** chips 依次排开，当前 `selectedProjectId` 高亮（`aria-current`）；\n   - 点 chip → `onSelectProject(id)`（复用 `handleSelectProject` 的 URL 导航，**不** set store、**不**自拼 URL）；\n   - 可见集合 = 前 N 个（常量，如 6）+ 当前项目恒 **pin**（在第 N+1 及之后也显示，**不重复**、**不挤占**「更多」计数）；\n   - 状态点：前置小圆点仅在有事时出现（红=初始化/扫描失败、琥珀=扫描中、灰=未初始化；健康不显点）；\n   - 条尾「⋯更多·N」→ **浅色**轻 popover（搜索复用 `project-filter` + 全部列表）；键盘：按钮打开、搜索可聚焦、↑↓ 移动、Esc 关并把焦点还给「更多」；\n   - 条尾「＋新建项目」→ `onCreateProject`；平时**次要**按钮（hover 泛绿），**空态**（无项目）升为主绿色按钮；\n   - loading 显示骨架块（opacity 脉动，不动布局）；空态显示「还没有项目」+ 主按钮。\n3. `[NEW] su-oriel/web/src/components/layout/ProjectStrip.module.css`：浅色 band、居左 chips、绿色当前态（green-50/green-700）、hover（gray-100）、蓝色聚焦环、骨架、浅色 popover、窄屏收起；全用现有 `tokens.css`，chip 高 32px、内边距 12/8、间距 8。\n4. `[MODIFY] su-oriel/web/src/components/layout/AppShell.tsx`：新增 `projectStrip?: ReactNode` slot，渲染为 `.workspace` **第一个子元素（topbar 之上）**；`[MODIFY] AppShell.module.css` band 行高 / 分隔线 / 窄屏（保持现有 topbar 与 `topbarTools{display:none}` 规则）。\n5. `[MODIFY] su-oriel/web/src/App.tsx`（ConsoleLayout）：渲染 `<ProjectStrip ...>`，传 `projects / selectedProjectId / loadingProjects / handleSelectProject / openModal(\"create-project\")`。\n6. `[MODIFY] su-oriel/web/src/components/layout/Sidebar.tsx`：移除 footer ghost 新建按钮（保留版本号与 `projectTrigger` 下拉切换）。\n7. 响应式：窄屏（≤760）整条**收成单个「▸当前项目 ▾」下拉**（点开 = 同一浅色弹层：搜索 + 全部项目 + 新建）。\n8. 键盘 / 动效：项目条 `<nav aria-label=\"项目切换\">`；←/→ 在 chip 间移动焦点（roving tabindex）、Enter/Space 切换；动效统一 ease-out 120–160ms，只动 opacity/transform，不动布局。\n9. 测试（见验收标准）。\n\n## 验收标准\n\n功能：\n- [ ] 顶部条**在 topbar 之上**、**居左**渲染 chips、当前项目高亮（`aria-current`）；点击 chip 切换。\n- [ ] 切换走 `handleSelectProject`：`/projects/A/requirements/req-1` 点 B → `/projects/B/requirements`（详情折叠回列表），不直接 set store。\n- [ ] 当前项目即使落在前 N 之外也被 pin、可见、不重复、不挤占「更多」计数。\n- [ ] 「⋯更多」打开**浅色**搜索 + 全部列表，可搜可切；键盘可打开、搜索聚焦、↑↓ 移动、Esc 关并还焦点。\n- [ ] 条尾「＋新建项目」打开现有建项目弹窗；空项目态下它是主绿色按钮。\n- [ ] 侧栏 footer 旧新建按钮已移除；侧栏下拉切换与首页 `/` 项目网格及其新建按钮仍在。\n- [ ] 窄屏（≤760）整条收成单个「当前项目 ▾」下拉，不与现有 `topbarTools{display:none}` 冲突。\n\n测试（`pnpm --filter su-oriel-web test`）：\n- [ ] `project-filter` 单测：空 keyword 返回全部；name/localPath 大小写匹配；trim keyword。\n- [ ] 可见集合单测：不足 N、超过 N、当前在溢出外 pin、无重复、「更多」计数正确。\n- [ ] ProjectStrip 交互单测：点击触发 `onSelectProject(id)`；＋新建触发 `onCreateProject`；loading 骨架 / 空态主按钮。\n- [ ] a11y / 键盘：chips / 更多 / 新建均为 button；当前 chip `aria-current`；←/→ roving 焦点；popover Esc 关并还焦点。\n- [ ] AppShell slot 顺序测试：`projectStrip` 渲染在 **topbar 之上**（`.workspace` 第一个子元素）（改 / 补 `AppShell.spec.tsx`）。\n- [ ] App 集成测试：`/projects/A/requirements/req-1` 点 B → `/projects/B/requirements`。\n- [ ] 回归：现有 `Sidebar.spec.tsx`、`AppShell.spec.tsx` 全绿。\n- [ ] `pnpm --filter su-oriel-web test` 全绿；`pnpm build` 通过。\n\n## 边界 / 不做项\n\n- 不改数据模型 / 后端接口 / 不引入新依赖。\n- 不动 `handleSelectProject` / `projectSwitchTargetPath` 逻辑（只复用）。\n- 不删侧栏 `projectTrigger` 下拉切换，不删首页 `/` 项目网格及其新建按钮。\n- v1 不做 localStorage「最近用过」排序；不做「按宽度自动塞满」（用固定 N + pin）。\n- v1 不动顶栏内容（搜索/最近活动/设置仍留在下移后的 topbar，不并入项目条）。\n- 不抽完整共享 `ProjectPickerPopover`（仅抽 `project-filter` 纯函数）；侧栏深色 popover 与顶部浅色 popover 各自实现。\n\n## 依赖\n\n无（先读技术设计与本需求）。owner：ccb_codex（纯前端实现 + 测试）。\n",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    }
+  ],
+  "requirement_id": "cmqi4o7fac62964c720d4f59f",
+  "carrier_task_id": "cmqi4o7fac62964c720d4f59f",
+  "review_history": [
+    {
+      "at": "2026-06-17T14:36:33.395Z",
+      "actor": "ai",
+      "action": "created"
+    },
+    {
+      "at": "2026-06-18T16:02:59.652Z",
+      "actor": "ai",
+      "action": "edited"
+    },
+    {
+      "at": "2026-06-18T16:08:04.770Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "用户通过 /ccb:su-materialize-requirement 授权物化，进入审查"
+    },
+    {
+      "at": "2026-06-18T16:08:04.927Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "用户批准当前 draft（顶部项目条·置顶居左）物化"
+    },
+    {
+      "at": "2026-06-18T16:08:05.215Z",
+      "actor": "user",
+      "action": "status_changed"
+    }
+  ],
+  "approved_at": "2026-06-18T16:08:04.927Z",
+  "approved_by": "user",
+  "consumed_at": "2026-06-18T16:08:05.215Z",
+  "consumed_by": "ccb_claude",
+  "consumed_from_hash": "82056612230ce2ee9fe22e191aa35498fe2eea8d11ceb6934e17c71e89d70406"
+}
