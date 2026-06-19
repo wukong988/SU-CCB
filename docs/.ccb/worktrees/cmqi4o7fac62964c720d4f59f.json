@@ -1,7 +1,7 @@
 {
   "schema_version": "requirement-worktree-v0.2",
   "requirement_id": "cmqi4o7fac62964c720d4f59f",
-  "aggregate_status": "escalated",
+  "aggregate_status": "ready",
   "spaces": [
     {
       "space_id": "root",
@@ -12,35 +12,54 @@
       "target_branch": "main",
       "base_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
       "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
+      "merged_branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
+      "target_sha_after_merge": "59e1eaa7bb66549d6c8f2859b0530ed01a83dcfd",
+      "merged_at": "2026-06-19T05:39:02.194Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": {
+          "status": "committed",
+          "committed": true,
+          "commitSha": "59e1eaa7bb66549d6c8f2859b0530ed01a83dcfd",
+          "paths": [
+            "docs/.ccb/events/journal.jsonl",
+            "docs/00_文档地图.md",
+            "docs/.ccb/drafts/breakdown/cmqi4o7fac62964c720d4f59f.json",
+            "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
+            "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
+            "docs/03_开发计划/界面交互升级优化-顶部项目条-技术设计.md",
+            "docs/03_开发计划/顶部常驻项目条-projectstrip-置顶-居左-组件-appshell-slot-接线-侧栏清理-测试-bc477b-开发任务.md"
+          ],
+          "allowlist": [
+            "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
+            "docs/03_开发计划/界面交互升级优化-顶部项目条-技术设计.md",
+            "docs/03_开发计划/顶部常驻项目条-projectstrip-置顶-居左-组件-appshell-slot-接线-侧栏清理-测试-bc477b-开发任务.md",
+            "docs/00_文档地图.md",
+            "docs/.ccb/events/journal.jsonl",
+            "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
+            "docs/.ccb/drafts/breakdown/cmqi4o7fac62964c720d4f59f.json"
+          ],
+          "tolerated_paths": [
+            "docs/.ccb/drafts/breakdown/cmqi4j0np74f1d62fcdde18fc.json",
+            "docs/.ccb/worktrees/cmqi4j0np74f1d62fcdde18fc.json",
+            "docs/02_需求设计/优化-对claude-plugin进行全面扫描梳理-de18fc-需求.md",
+            "docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md",
+            "docs/03_开发计划/删废弃孤儿-退役历史文档-g2-g3-619d53-开发任务.md",
+            "docs/03_开发计划/收敛校验双实现-删死代码-y6-y7-先核验-bf3573-开发任务.md",
+            "docs/03_开发计划/收编重复文本-拍板扫描段-skill-boilerplate-节点套话-g1-g4-y2-a75c31-开发任务.md",
+            "docs/03_开发计划/治理收口-defer-reactivate-走受治理-lib-y5-隐患修复-bec2b2-开发任务.md",
+            "docs/03_开发计划/清旧-schema-标记-字段-y3-y4-先核验-console-090bab-开发任务.md"
+          ]
+        },
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": null,
-      "last_error": {
-        "op": "merge",
-        "reason": "canonical_dirty_outside_allowlist",
-        "at": "2026-06-19T05:24:37.226Z",
-        "status": "escalated",
-        "requirementId": "cmqi4o7fac62964c720d4f59f",
-        "path": "/home/sue/dev/SU-CCB",
-        "porcelain": " M su-oriel",
-        "tolerated_paths": [
-          "docs/.ccb/drafts/breakdown/cmqi4j0np74f1d62fcdde18fc.json",
-          "docs/.ccb/worktrees/cmqi4j0np74f1d62fcdde18fc.json",
-          "docs/02_需求设计/优化-对claude-plugin进行全面扫描梳理-de18fc-需求.md",
-          "docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md",
-          "docs/03_开发计划/删废弃孤儿-退役历史文档-g2-g3-619d53-开发任务.md",
-          "docs/03_开发计划/收敛校验双实现-删死代码-y6-y7-先核验-bf3573-开发任务.md",
-          "docs/03_开发计划/收编重复文本-拍板扫描段-skill-boilerplate-节点套话-g1-g4-y2-a75c31-开发任务.md",
-          "docs/03_开发计划/治理收口-defer-reactivate-走受治理-lib-y5-隐患修复-bec2b2-开发任务.md",
-          "docs/03_开发计划/清旧-schema-标记-字段-y3-y4-先核验-console-090bab-开发任务.md"
-        ],
-        "space_id": "root"
-      }
+      "reopened_at": "2026-06-19T05:49:48.639Z",
+      "last_error": null
     },
     {
       "space_id": "su-ccb-claude-plugin",
@@ -51,14 +70,20 @@
       "target_branch": "main",
       "base_sha": "e01496dcd3affab144e0395633dea5295f3be713",
       "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
+      "merged_branch_sha": "e01496dcd3affab144e0395633dea5295f3be713",
+      "target_sha_after_merge": "e01496dcd3affab144e0395633dea5295f3be713",
+      "merged_at": "2026-06-19T05:39:02.321Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": null,
+      "reopened_at": "2026-06-19T05:49:48.639Z",
       "last_error": null
     },
     {
@@ -70,14 +95,20 @@
       "target_branch": "main",
       "base_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4",
       "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
+      "merged_branch_sha": "407f2188f2dc415bc37a233431ef9e18c5d47574",
+      "target_sha_after_merge": "407f2188f2dc415bc37a233431ef9e18c5d47574",
+      "merged_at": "2026-06-19T05:39:02.421Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "Updating 1efb812..407f218\nFast-forward\n web/src/App.tsx                                   |  13 +-\n web/src/components/layout/AppShell.spec.tsx       |  22 ++\n web/src/components/layout/AppShell.tsx            |   2 +\n web/src/components/layout/ProjectStrip.module.css | 256 ++++++++++++++++++++++\n web/src/components/layout/ProjectStrip.spec.tsx   |  97 ++++++++\n web/src/components/layout/ProjectStrip.tsx        | 184 ++++++++++++++++\n web/src/components/layout/Sidebar.spec.tsx        |   2 +-\n web/src/components/layout/Sidebar.tsx             |  17 +-\n web/src/lib/project-filter.spec.ts                |  89 ++++++++\n web/src/lib/project-filter.ts                     |  72 ++++++\n 10 files changed, 737 insertions(+), 17 deletions(-)\n create mode 100644 web/src/components/layout/ProjectStrip.module.css\n create mode 100644 web/src/components/layout/ProjectStrip.spec.tsx\n create mode 100644 web/src/components/layout/ProjectStrip.tsx\n create mode 100644 web/src/lib/project-filter.spec.ts\n create mode 100644 web/src/lib/project-filter.ts\n",
+        "merge_stderr": ""
+      },
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": null,
+      "reopened_at": "2026-06-19T05:49:48.639Z",
       "last_error": null
     },
     {
@@ -89,14 +120,20 @@
       "target_branch": "main",
       "base_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
       "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
+      "merged_branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "target_sha_after_merge": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "merged_at": "2026-06-19T05:39:02.498Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": null,
+      "reopened_at": "2026-06-19T05:49:48.639Z",
       "last_error": null
     }
   ],
@@ -143,27 +180,7 @@
     "schema_version": "implementation-topology-v0.1",
     "content_hash": "7ac179da7822d7cc9454fdb9a3012031c393808cf9ee804a6ad9dae0f1e8e189"
   },
-  "last_error": {
-    "op": "merge",
-    "reason": "canonical_dirty_outside_allowlist",
-    "at": "2026-06-19T05:24:37.226Z",
-    "status": "escalated",
-    "requirementId": "cmqi4o7fac62964c720d4f59f",
-    "path": "/home/sue/dev/SU-CCB",
-    "porcelain": " M su-oriel",
-    "tolerated_paths": [
-      "docs/.ccb/drafts/breakdown/cmqi4j0np74f1d62fcdde18fc.json",
-      "docs/.ccb/worktrees/cmqi4j0np74f1d62fcdde18fc.json",
-      "docs/02_需求设计/优化-对claude-plugin进行全面扫描梳理-de18fc-需求.md",
-      "docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md",
-      "docs/03_开发计划/删废弃孤儿-退役历史文档-g2-g3-619d53-开发任务.md",
-      "docs/03_开发计划/收敛校验双实现-删死代码-y6-y7-先核验-bf3573-开发任务.md",
-      "docs/03_开发计划/收编重复文本-拍板扫描段-skill-boilerplate-节点套话-g1-g4-y2-a75c31-开发任务.md",
-      "docs/03_开发计划/治理收口-defer-reactivate-走受治理-lib-y5-隐患修复-bec2b2-开发任务.md",
-      "docs/03_开发计划/清旧-schema-标记-字段-y3-y4-先核验-console-090bab-开发任务.md"
-    ],
-    "space_id": "root"
-  },
+  "last_error": null,
   "created_at": "2026-06-18T16:41:16.452Z",
-  "updated_at": "2026-06-19T05:24:37.226Z"
+  "updated_at": "2026-06-19T05:49:48.639Z"
 }
