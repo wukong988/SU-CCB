@@ -13,7 +13,7 @@
       "base_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
       "status": "ready",
       "merged_branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
-      "target_sha_after_merge": "4ccb7dbe45f7ec1990c14b14385e379d51ac1470",
+      "target_sha_after_merge": "d1b14bd9a732dcdd3c109ace157bdcc7aea924fb",
       "merged_at": "2026-06-19T05:39:02.194Z",
       "merge": {
         "target_branch": "main",
@@ -21,7 +21,7 @@
         "canonical_sync": {
           "status": "committed",
           "committed": true,
-          "commitSha": "4ccb7dbe45f7ec1990c14b14385e379d51ac1470",
+          "commitSha": "d1b14bd9a732dcdd3c109ace157bdcc7aea924fb",
           "paths": [
             "docs/.ccb/events/journal.jsonl",
             "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
@@ -54,7 +54,7 @@
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:54:26.178Z",
+      "reopened_at": "2026-06-19T06:01:32.629Z",
       "last_error": null
     },
     {
@@ -79,7 +79,7 @@
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:54:26.178Z",
+      "reopened_at": "2026-06-19T06:01:32.629Z",
       "last_error": null
     },
     {
@@ -91,20 +91,20 @@
       "target_branch": "main",
       "base_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4",
       "status": "ready",
-      "merged_branch_sha": "0376bd0624617ddde95e703ef501d828f9ef201c",
-      "target_sha_after_merge": "0376bd0624617ddde95e703ef501d828f9ef201c",
+      "merged_branch_sha": "0defa1bb243f8ac1bbffa5c095434a8413f60264",
+      "target_sha_after_merge": "0defa1bb243f8ac1bbffa5c095434a8413f60264",
       "merged_at": "2026-06-19T05:39:02.421Z",
       "merge": {
         "target_branch": "main",
         "warnings": [],
         "canonical_sync": null,
-        "merge_stdout": "Updating 407f218..0376bd0\nFast-forward\n web/src/components/layout/ProjectStrip.module.css | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+        "merge_stdout": "Updating 0376bd0..0defa1b\nFast-forward\n web/src/components/layout/ProjectStrip.module.css | 82 ++++++++++++++++-------\n web/src/components/layout/ProjectStrip.tsx        |  3 +-\n 2 files changed, 60 insertions(+), 25 deletions(-)\n",
         "merge_stderr": ""
       },
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:54:26.178Z",
+      "reopened_at": "2026-06-19T06:01:32.629Z",
       "last_error": null
     },
     {
@@ -129,7 +129,7 @@
       "archived_at": null,
       "archive": null,
       "discarded_at": null,
-      "reopened_at": "2026-06-19T05:54:26.178Z",
+      "reopened_at": "2026-06-19T06:01:32.629Z",
       "last_error": null
     }
   ],
@@ -178,5 +178,5 @@
   },
   "last_error": null,
   "created_at": "2026-06-18T16:41:16.452Z",
-  "updated_at": "2026-06-19T05:54:26.178Z"
+  "updated_at": "2026-06-19T06:01:32.629Z"
 }
