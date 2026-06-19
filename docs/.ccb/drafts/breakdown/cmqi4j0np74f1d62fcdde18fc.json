@@ -1,0 +1,106 @@
+{
+  "schema_version": "breakdown-draft-v0.2",
+  "status": "consumed",
+  "carrier_task_key": "claude-plugin审计整改清理",
+  "base_task_revision": null,
+  "generated_at": "2026-06-19T04:06:33.128Z",
+  "updated_at": "2026-06-19T05:10:06.358Z",
+  "generated_by": "ai_session",
+  "generation_source": {
+    "cc_agent": "slot2_claude",
+    "ccb_job_id": "job_9d6eeb2d94f9"
+  },
+  "plan": {
+    "title": "claude-plugin 审计整改 · 清理批（5 任务）",
+    "summary": "把 de18fc 审计整改单的 10 项清理理成 5 个内聚任务（pr1 删孤儿+退役文档 / pr2 收编重复文本 / pr3 清旧 schema·先核验 / pr4 收敛校验+删死码·先核验 / pr5 ⚠️治理收口隐患），在 su-ccb-claude-plugin 内执行；Y1 流程分级另立需求。🟡 项先核验 Console/外部再删。本草案不改任何文件。",
+    "spec_outline_md": "## 交付概要\n\nde18fc 审计整改单「清理批」：把已拍板的 10 项清理理成 **5 个内聚任务**，在 `su-ccb-claude-plugin` 内执行。Y1（协作流程按风险分级）**另立独立需求**，不在本批。依据体检报告 + 技术设计 `docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md`（§五处置矩阵 / §七整改单）。\n\n## 5 个切片\n\n- `pr1` 删孤儿 + 退役文档（G2+G3）— 低风险\n- `pr2` 收编重复文本（G1+G4+Y2）— 低风险\n- `pr3` 清旧 schema 标记/字段（Y3+Y4）— 中·先核验 Console\n- `pr4` 收敛校验双实现 + 删死代码（Y6+Y7）— 中·先核验\n- `pr5` ⚠️ 治理收口 defer/reactivate（Y5）— 隐患修复\n\n## 拆分反思（4 锚点 · 轻流程）\n\n- **同意**：按\"性质 + 风险\"归 5 堆，每堆 Codex 一个 PR 能连贯做完 + 验证；不拆成 10 个碎任务（避免碎片化协作开销——正是本需求要治的）。\n- **不同意 / 收窄**：Y5（治理隐患）单独成片，不与纯清理混（它是 fix 不是 cleanup，需独立审）。\n- **盲点**：🟡 批（pr3/pr4/Y4/Y7）动 schema/代码，必带\"先核验 Console/外部\"门，核验不过即停回报。\n- **接下来**：草案待用户审 → materialize → dispatch ccb_codex。\n\n## 必问扫描\n\n本草案为 draft，不改任何东西。pr3 动 schema、pr4/pr5 动代码 → 命中必问 #4（公共 schema/API），但均带\"先核验\"门 + 用户审批本 draft = 授权；执行中若核验发现外部在用则**停、回报、不删**。无引依赖 / 无 migration / 无显著成本 / 无合规新项。\n\n## 流程说明（轻流程 · 样板）\n\n本次 breakdown **故意走轻流程**（未再跑独立 Codex 协商轮）：项已全部拍板、每任务都过用户审 + dispatch/review 门。此即 Y1 拟常态化的\"低风险 = 轻流程\"，先以本次为样板。\n\n## 边界\n\n仅本批 10 项；Y1 另立；不在草案阶段改任何文件；不动 `docs/99_归档/` 既有文件。"
+  },
+  "subtasks": [
+    {
+      "section_id": "pr1-purge-orphans-retire-docs",
+      "order": 1,
+      "title": "删废弃孤儿 + 退役历史文档（G2+G3）",
+      "summary": "删 6 个废弃 sc-integration.md 孤儿 + 退役 3 份自陈已退役的 Epic 历史文档（git 史留底）。低风险纯删/退役。",
+      "spec_section_md": "## 任务概述\n\n执行审计整改单 **G2 + G3**：删除 6 个废弃孤儿 `sc-integration.md`，退役 3 份自陈\"已退役\"的 Epic 历史文档。低风险（纯删 / 退役，git 史留底）。依据 `docs/03_开发计划/优化-对claude-plugin进行全面扫描梳理-de18fc-技术设计.md` §五/§七。\n\n## 任务分解\n\n1. **G2 删 6 个 sc-integration.md**：`skills/{su-archive,su-dispatch,su-init,su-plan,su-resume,su-review}/references/sc-integration.md`。删前复核 `grep -rn sc-integration skills/*/SKILL.md`（应为空——已验证；若非空则停、回报）。\n2. **G3 退役 3 份 Epic 历史文档**：`references/kernel-upgrade-guide-v0.5.0.md`、`references/plugin-version-matrix.md`、`references/task-hierarchy-model.md`（均文件头自标\"已退役\"）。从 active `references/` 移除（删除或移入 `references/_archive/` 子目录，git 史留底，二选一由执行者定）；把 CHANGELOG / README / 彼此对它们的交叉引用更新为\"已归档/已移除\"。\n\n## 验收标准\n\n- [ ] 6 个 `sc-integration.md` 已删；plugin lint（`python3 references/kernel/tools/lint_all.py`）通过。\n- [ ] 3 份 Epic 文档已退役处理；全仓 grep 无悬空引用。\n- [ ] node manifest ⑤ 的 active sc 要求不受影响（未动 node manifest）。\n\n## 边界 / 不做项\n\n仅删/退役本任务列出的文件；不动其它 `references/`；不碰 `docs/99_归档/` 既有文件。\n\n依赖：无。owner：ccb_codex。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "section_id": "pr2-dedup-shared-text",
+      "order": 2,
+      "title": "收编重复文本：拍板扫描段 + SKILL boilerplate + 节点套话（G1+G4+Y2）",
+      "summary": "拍板扫描段 4 份→单源并修悬空引用、15 份 SKILL boilerplate 抽共享、节点手册纯套话收敛；不改规则语义、不抽核心骨架。",
+      "spec_section_md": "## 任务概述\n\n**收编重复文本**（去重，不改任何规则语义）：G1 拍板扫描段、G4 SKILL boilerplate、Y2 节点手册套话。\n\n## 任务分解\n\n1. **G1 拍板扫描段**：`references/kernel/nodes/{dispatch,review,archive}.node.md` + `skills/su-materialize-requirement/SKILL.md` 四处逐字\"拍板扫描约定 v1\"段 + ~250 字符 rg pattern → 收敛到**单一 canonical 源**（在 kernel 建一处定义，如 `references/kernel/registries/paiban-scan-convention.md`），四处改为指向它；同时**修\"§钉死物件 2\"悬空引用**（让它指向真实定义，或就地写实——现全仓无此定义源）。\n2. **G4 SKILL boilerplate**：15/18 `skills/*/SKILL.md` §4「Plugin 独立运行约定」里\"定位上下文…先读 docs/00…\"、\"不调用 Console 业务写入接口\"等逐字段 → 抽到共享段/统一引用。\n3. **Y2 节点手册套话**：7 个 `*.node.md` 的**纯通用套话**（自检清单通用项、sc 兜底句等展示性样板）收敛；**核心规则保留每节点自包含**，不破坏\"读一个文件懂一个节点\"。\n\n## 验收标准\n\n- [ ] 四处拍板扫描段等价收敛为单一来源；`grep -rn 钉死物件` 不再悬空（指向真实定义）。\n- [ ] SKILL boilerplate 单源；各 SKILL 语义不变（diff 仅去重）。\n- [ ] 节点手册核心规则仍自包含；plugin lint 通过。\n\n## 边界 / 不做项\n\n只去重纯样板/重复段，**不改任何规则语义**；**不抽节点核心规则骨架**（保自包含，避免 agent 载入要拼文件）。\n\n依赖：无。owner：ccb_codex。",
+      "priority": "low",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "section_id": "pr3-purge-stale-schema",
+      "order": 3,
+      "title": "清旧 schema 标记/字段（Y3+Y4，先核验 Console）",
+      "summary": "清过期+倒挂的 v0.4 sunset 标记；删退役 Epic 字段 + migration_apply capability——先核验 Console 不在用再删，不过即停。",
+      "spec_section_md": "## 任务概述\n\n**清理旧 schema 标记与退役字段**（动公共 schema，**先核验 Console 再删**）。对应 Y3 + Y4。\n\n## 任务分解\n\n1. **Y3 过期/倒挂 sunset 标记**：`references/kernel/state-schema.yaml`（:80,326,338,846）、`references/kernel/registries/node-manifest-schema.yaml`（:54-60）里\"v0.4 删除\"标记 → 清除或更正（现 v1.2.1，且部分字段 `v050_new` 却写 v0.4 删，版本倒挂）。\n2. **Y4 删退役 Epic 字段/capability**：`state-schema.yaml`（:277-324,987）的 `legacy_kind`/`legacy_parent_hint`/`migration_*`（7 字段）+ `global.yaml` 的 `migration_apply` capability。\n   - **先核验门（三项，留 grep 证据）**：① Console `su-oriel/server/src/generated/capability-outcome-policy.ts` 不含 `migration_apply`；② Console indexer/投影不读这些字段；③ 跨三仓 grep 零代码引用（lib/skills/scripts + su-oriel + codex-skills）。\n   - **任一核验发现外部在用 → 停、回报、不删。**\n\n## 验收标准\n\n- [ ] 三项核验通过并留证（grep 输出贴回执）。\n- [ ] 清理后：plugin lint 通过；Console `cd su-oriel/server && pnpm generate:all` 重新生成无破坏；Console 投影回归正常。\n- [ ] 3 份 Epic\"已退役\"文档（pr1 处理）与 schema 字段清理后口径一致。\n\n## 边界 / 不做项\n\n只清本任务列出的标记/字段；**不动 active schema 字段**；核验不过即停，不强删。⚠️ 本任务动公共 schema（必问 #4），由本草案用户审批授权 + 核验门双重保护。\n\n依赖：无（但建议在 pr1 之后做，口径一致）。owner：ccb_codex。",
+      "priority": "medium",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "section_id": "pr4-converge-validators-deadcode",
+      "order": 4,
+      "title": "收敛校验双实现 + 删死代码（Y6+Y7，先核验）",
+      "summary": "收敛运行时校验双实现并改正 CHANGELOG 不实口径；删无人调用的 archiveRequirementWorktree wrapper（先核验无外部调用）。",
+      "spec_section_md": "## 任务概述\n\n**收敛校验双实现 + 删死代码**（**先核验**）。对应 Y6 + Y7。\n\n## 任务分解\n\n1. **Y6 校验栈收敛 + 改正口径**：明确 `lib/runtime/schema-validate.mjs`（运行真相，被 7 模块 import）与 `lib/*/generated-validator.mjs`（ADR-0026 跨运行时基线 / Console 生成 + lint 用）的关系；消除 `anchor-dispatch`、`docs-structure-contract` 两处\"运行时手写 vs generated\"**重复实现**（保留单一运行真相，generated 仅作跨运行时基线）。改正 `CHANGELOG.md:58` \"手写层已 delegate 生成层\" 的**不实说明**为实际口径。\n2. **Y7 删 legacy wrapper**：`lib/worktree/index.mjs:2335-2346` `archiveRequirementWorktree`（插件内无调用方）。**先核验**：跨三仓 grep（含 su-oriel）无调用、无外部 API 暴露此函数 → 才删；核验不过即停、回报。\n\n## 验收标准\n\n- [ ] 校验栈关系澄清，运行时无功能回归；`cd su-oriel && pnpm test` 相关 lib 测试全绿（**不在主仓跑 server test**——会清 dev.db）。\n- [ ] `CHANGELOG.md` 措辞与实际一致（不再声称已委托）。\n- [ ] `archiveRequirementWorktree` 删除前验证命令复现无引用；删后测试绿、`pnpm --filter su-oriel-server typecheck` 通过。\n\n## 边界 / 不做项\n\n不改 `generated-validator` 的 ADR-0026 跨运行时契约用途（Console 仍从 kernel schema 生成）；只消除**运行时**重复实现；核验不过不删。\n\n依赖：无。owner：ccb_codex。",
+      "priority": "medium",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "section_id": "pr5-governance-defer-reactivate",
+      "order": 5,
+      "title": "⚠️ 治理收口：defer/reactivate 走受治理 lib（Y5 隐患修复）",
+      "summary": "隐患修复：su-defer/su-reactivate 状态写入收口到受治理 lib（对齐 su-cancel），不再直接改 frontmatter/state。",
+      "spec_section_md": "## 任务概述\n\n⚠️ **治理收口（隐患修复）**：让 `su-defer` / `su-reactivate` 的状态写入走**受治理 lib 路径**，对齐 `su-cancel`，不再直接改 frontmatter/state。对应 Y5。这是**安全隐患修复**（绕治理的状态写入可能漏审计/校验），不是纯清理。\n\n## 任务分解\n\n1. **现状**：`su-cancel` 经 `lib/requirement-cancel` → `applyCapabilityOutcome`（受治理 + CAS + EventJournal）；而 `su-defer`（SKILL.md:37）/ `su-reactivate`（SKILL.md:36）**直接写** frontmatter/state，绕过治理。\n2. **收口**：复用已存在的受治理 capability 路径处理 defer/reactivate——`global.yaml` 已有 `requirement.defer` capability，Console `capability-outcome-policy.ts:144` 已含 `requirement.defer`，说明受治理路径已就位，缺的是 skill 改为调 lib。新增/接线 reactivate 对应 capability outcome（若缺则按 cancel/defer 模式补）。\n3. skill 改为调 lib 受治理写入，**移除直接 fs.writeFile frontmatter/state**；保留审计（EventJournal）+ schema 校验 + CAS。\n\n## 验收标准\n\n- [ ] `defer`/`reactivate` 状态写入经受治理 lib + EventJournal；代码中无对 requirement md frontmatter / state 文件的直接 fs 写。\n- [ ] 与 `su-cancel` 治理模式对齐；测试覆盖 defer/reactivate 受治理路径（含 CAS 冲突/guard）。\n- [ ] Console 投影对 deferred/reactivated 正常；lib 测试全绿。\n\n## 边界 / 不做项\n\n只收口**状态写入路径**，不改 defer/reactivate 的业务语义、触发条件或级联行为。\n\n依赖：无。owner：ccb_codex。priority：high（隐患）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    }
+  ],
+  "requirement_id": "cmqi4j0np74f1d62fcdde18fc",
+  "carrier_task_id": "cmqi4j0np74f1d62fcdde18fc",
+  "review_history": [
+    {
+      "at": "2026-06-19T04:06:33.133Z",
+      "actor": "ai",
+      "action": "created"
+    },
+    {
+      "at": "2026-06-19T05:10:05.171Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "用户通过 /ccb:su-materialize-requirement 授权物化，进入审查"
+    },
+    {
+      "at": "2026-06-19T05:10:05.355Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "用户批准当前 draft（claude-plugin 审计整改清理批 5 任务）物化"
+    },
+    {
+      "at": "2026-06-19T05:10:06.358Z",
+      "actor": "user",
+      "action": "status_changed"
+    }
+  ],
+  "approved_at": "2026-06-19T05:10:05.355Z",
+  "approved_by": "user",
+  "consumed_at": "2026-06-19T05:10:06.358Z",
+  "consumed_by": "ccb_claude",
+  "consumed_from_hash": "62a8ada5eb3231390b3b9f5a69d099cef73fe938b4fe7e5a13f9f5fe7ce6e1dc"
+}
