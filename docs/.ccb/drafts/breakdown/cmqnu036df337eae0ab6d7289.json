@@ -1,0 +1,76 @@
+{
+  "schema_version": "breakdown-draft-v0.2",
+  "status": "consumed",
+  "carrier_task_key": "terminal-wheel-forward-6d7289",
+  "base_task_revision": null,
+  "generated_at": "2026-06-21T16:49:59.842Z",
+  "updated_at": "2026-06-21T16:56:36.926Z",
+  "generated_by": "ai_session",
+  "generation_source": {
+    "cc_agent": "slot2_claude",
+    "cx_agent": "slot2_codex",
+    "ccb_job_id": "job_6c0ab61dc101"
+  },
+  "plan": {
+    "title": "需求详情终端滚轮转发给 Claude（wheel-only）· 2 子任务",
+    "summary": "把全屏 Claude tab 的滚轮转发给 Claude（它自己滚对话历史）：pr1 后端报 pane mouse-state + 前端 onWheel 把 mouseAny&&mouseSgr 的 pane 滚轮合成 SGR1006 转发（非 mouse-on 本地不变、Shift 逃生、不强制 xterm mouse mode 故拖动复制全不变）+ delta 归一/节流 + 单测；pr2 真浏览器+真 Claude 亲验 + 回归。spike 已亲测 Claude 收转发 SGR 滚轮即滚。Codex 协商 job_34e999c482d1 采纳：保持 vertical slice、契约 mouseAny+mouseSgr、state 挂各帧、补 deltaMode/触控板/坐标/风暴 验收点。",
+    "spec_outline_md": "## 交付总览\n\n2 个子任务串行：**pr1**（server+web+单测的完整 vertical slice：后端报 pane mouse-state + 前端 onWheel 把 mouse-on pane 滚轮合成 SGR 1006 转发 + delta 归一/节流 + 单测）→ **pr2**（真浏览器+真 Claude 亲自验收 + 回归）。spike 已亲测真 Claude 收转发 SGR 滚轮即滚，方向不再有生死风险。\n\n## 共享约束 / 文件\n\n- pr1 一片同改 server（`slot-terminal.ws.ts` ready/frame + `frame-stream`）+ web（`slot-terminal.ts` type/parser + `SlotTerminalSurface.tsx` onWheel）+ 测试 —— Codex 执行视角确认应保持 **vertical slice**（后端字段不被前端用就无法验语义），不拆纯 backend PR（避免\"字段已发、语义未用\"的中间态）；pr1 内部可分段提交（协议/state → wheel 仲裁 → 测试）。\n- **不强制 xterm mouse mode** → 拖动复制/点击/选择本地行为全不变（这是 wheel-only 区别于完整鼠标的关键）。\n- 复用现有 `sendInput`→`send-keys -l` 投 ASCII SGR，不新增 WS 消息类型。\n\n## 红线\n\n- 转发判据 = `mouseAny && mouseSgr`（按 app 实际要不要鼠标）：Codex CLI（any=0）/ shell-prompt 自然零回归；仅 pane 内跑 mouse-TUI 才转发。**若审查要求绝对只限 Claude tab，加 role 门（一行）。**\n- 高频 wheel 必须前端合并节流，否则 input action / audit 行数爆。\n- pr2 必须 **rebuild + 重启** 真浏览器实机验，非 dev mock；回执记全取证项。\n\n## 反思摘要（切片如何变化 / Codex 采纳）\n\n- 保持 2 vertical slice（Codex 同我：不拆纯 backend PR）。\n- 契约从笼统\"mouse-on\"精确到 `mouseAny + mouseSgr`（+可选 mouseMode）；转发判据 `mouseAny&&mouseSgr`。\n- pane state 从\"只挂 ready\"改\"挂 ready + 各帧\"（覆盖鼠标模式进/出），滞后再评 state-only frame。\n- 补齐一批被我漏的验收点：deltaMode 归一、触控板小 delta / 惯性、方向切换清 accumulator、单帧限 tick、坐标 1-based/clamp/host 外滚偏移、Shift+wheel 旧逻辑、mouseSgr=false 本地、Codex 回归、commandCount/bytes 防风暴。\n- pr2 owner=claude（我亲验，因 spike 替身 pane / 非 rebuild 教训），回执取证项固化。\n\n## 用户审查门（含 2 个待你拍板的默认）\n\ndraft 生成后**停在 review**，等你确认或 `/ccb:su-revise-breakdown`，不主动 materialize / dispatch。两处我已给默认、可在 review 改：\n1. **转发范围**：默认按 `mouseAny&&mouseSgr`（Codex CLI/shell-prompt 天然不受影响，仅 mouse-TUI 才转发）；若你要\"绝对只限 Claude tab\"，说一声改加 role 门。\n2. **pane state 投送**：默认\"挂每帧\"；若实测状态滞后再加 state-only frame。"
+  },
+  "subtasks": [
+    {
+      "order": 1,
+      "section_id": "pr1-wheel-forward",
+      "title": "后端报 pane mouse-state + 前端 onWheel 滚轮合成 SGR1006 转发（含单测）",
+      "summary": "后端在 ready+各帧报 pane mouseAny/mouseSgr（读 tmux mouse flags，含进出变化）；前端改 SlotTerminalSurface onWheel——mouseAny&&mouseSgr 的 pane 把滚轮合成 SGR1006（ESC[<64/65;col;rowM）经 sendInput 转发，非 mouse-on 本地滚不变，Shift+wheel 本地逃生；deltaMode 归一+触控板累积+方向切换清 accumulator+合并节流防 audit 风暴；坐标 1-based/clamp/host 外滚校正；后端真 tmux SGR 字节测+前端 onWheel 仲裁测。不强制 xterm mouse mode 故拖动复制全不变。",
+      "spec_section_md": "## 任务概述\n\n让全屏 Claude tab 的滚轮真正滚动 Claude 自己的对话历史（spike 已亲测：真 Claude 收转发的 SGR 1006 滚轮即滚 + 自显「Jump to bottom」）。后端在 WS 协议里如实报告\"这个 pane 里的程序要不要鼠标、用哪种编码\"（读 tmux mouse flags），前端据此把滚轮事件合成标准鼠标序列、经现有 input 通道发回 pane。**只动滚轮**：不强制 xterm 进鼠标模式，所以拖动选中/复制/点击等本地行为全不变；不要鼠标的 pane（Codex CLI、shell 命令行）滚轮一律保持现状本地滚。\n\n> 术语白话：SGR 1006＝现代终端的鼠标事件编码；mouse flags＝tmux 直接报告的\"pane 内程序有没有开启鼠标跟踪 + 哪种编码\"；deltaMode＝浏览器 wheel 事件的滚动量单位（像素/行/页）；accumulator＝把多个小滚动量攒够一格再发的累加器。\n\n## 任务分解\n\n1. **后端协议加 pane mouse-state**：在 ready + snapshot/stream/reset 各帧带上 pane 的 `mouseAny`（读 tmux `#{mouse_any_flag}`）+ `mouseSgr`（`#{mouse_sgr_flag}`）（可选 `mouseMode`），覆盖鼠标模式**进/出变化**（只挂 ready 会漏变化）。先用\"挂每帧\"方案；若实测无输出时状态滞后明显，再评估加 state-only frame。前端 type/parser（`web/src/types/slot-terminal.ts`）须保留这些字段。\n2. **前端 onWheel 仲裁**（改 `SlotTerminalSurface.tsx` 06c62eb 的 onWheel）：转发判据 = `mouseAny && mouseSgr`。命中→把 wheel 合成 SGR 1006（`ESC[<64;col;rowM` 上 / `ESC[<65;col;rowM` 下）经 `sendInput` 转发、不本地滚；不命中（mouseSgr=false / 普通 pane）→保持现有本地滚；`Shift+wheel`→完整走旧本地 host 滚逻辑（逃生）。\n3. **delta 归一 + 节流防风暴**：按 `deltaMode`（像素/行/页）归一成\"滚动 tick\"；累积触控板小 delta / 惯性滚动，方向切换清 accumulator；限单帧最大 tick；把一段连续 wheel **合并成少量 `sendInput`**（不是每个 wheel 事件一次），控制 input action / audit 行数。\n4. **坐标**：SGR 取事件落点的 **1-based** cell 坐标并 clamp 到 pane 范围；考虑 host 纵向外滚 / padding / 横向滚动造成的坐标偏移，转发前校正。\n5. **单测**：后端——SGR wheel 经 `sendInput`→`send-keys -l` 的真 tmux 字节一致测试（现仅覆盖中文/方向/Ctrl-C，见 `slot-terminal.input.ts`）；前端——onWheel 仲裁（`mouseAny&&mouseSgr` 转发 / `mouseSgr=false` 本地 / Shift 本地）+ 合并节流（断言 commandCount/bytes 受控）。\n\n## 验收标准\n\n1. 后端 ready + 各帧如实带 `mouseAny`/`mouseSgr`，鼠标模式进/出变化能反映；前端 parser 保留字段。\n2. 前端：`mouseAny&&mouseSgr` 的 pane 滚轮 → 正确 SGR 1006 序列经 input 通道下达；`mouseSgr=false` / 普通 pane 滚轮 → 本地滚（不变）；`Shift+wheel` → 本地 host 滚。\n3. delta 三种单位归一正确；连续滚动合并为少量 sendInput（commandCount/bytes 测试通过）；方向切换清 accumulator。\n4. 坐标 1-based、clamp、host 外滚偏移校正。\n5. 全部单测绿；不新增 WS 消息类型。\n\n## 边界 / 不做项\n\n- 只做滚轮；不转发点击/拖拽/移动；**不强制 xterm mouse mode**（拖动复制/点击/选择本地行为全不变）。\n- 不改 resize 拒绝（tmux pane 主权）。\n- 不要鼠标的 pane（Codex CLI any=0 / shell prompt）零改；真浏览器验收留 pr2。\n- 转发判据用 `mouseAny && mouseSgr`（按 app 实际要不要鼠标），**不加 pane 角色硬门** —— 故 Codex CLI / shell-prompt 自然不受影响；仅当某 pane 内跑 mouse-TUI（如 vim/less）时才转发（属正确终端行为）。**若用户审查时要求\"只限 Claude tab、绝对零碰其它 pane\"，改为加 role 门即可（一行）。**\n\n> 来源：技术设计 td-6d7289 二/四 + Codex 协商 job_34e999c482d1（PR1 保持 vertical slice 不拆纯 backend；契约用 mouseAny+mouseSgr；state 挂 ready+各帧；补 deltaMode/触控板/accumulator/节流/坐标 验收点；sendInput 复用但测 audit/风暴）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "order": 2,
+      "section_id": "pr2-browser-acceptance",
+      "title": "真浏览器+真 Claude 亲自验收滚轮滚历史 + 回归",
+      "summary": "rebuild+重启后真浏览器（非 mock）+真 Claude 亲验：滚轮滚 Claude 对话历史（看 Jump to bottom）+回归（拖动复制照旧/Codex+shell tab 不变/Shift+wheel 超高 pane 本地滚）。owner=claude（spike 替身 pane 教训）；回执记构建版本/重启/浏览器/目标 pane/mouse flags/Jump to bottom/回归。",
+      "spec_section_md": "## 任务概述\n\n在**真浏览器 + 真 Claude** 上把\"滚轮能滚 Claude 历史\"亲自验收，并确认没碰坏拖动复制和其它 tab。spike 只在 tmux 层验过转发链；UI 层是否如预期、有没有回归，必须实机走查 —— 这一步由 **Claude 亲自把关**（上次 Codex 的 spike 测到 QZLINE 替身 pane、又非 rebuild 态导致误判，这类真机验收最易踩坑）。\n\n## 任务分解\n\n1. **rebuild + 重启 server**，真浏览器（非 headless / 非 mock）打开需求详情 Claude tab。\n2. **主验**：滚轮上滚 → Claude 对话真往上翻历史 + 出现 Claude 自己的「Jump to bottom (ctrl+End) ↓」指示；下滚 → 回到底。\n3. **回归**：① 拖动选中 / 复制照旧（不用 Shift）；② Codex tab、shell tab 滚动行为不变；③ `Shift+wheel` 在超高 pane 能本地滚、看得到当前屏上下部。\n4. **回执必须记录**：构建版本 / commit、重启方式、浏览器、目标 pane id、该 pane 的 tmux mouse flags（any/sgr）、Jump to bottom 现象、Codex/shell 回归结果。\n\n## 验收标准\n\n1. Claude tab 滚轮滚历史生效（有 Jump to bottom 佐证）。\n2. 拖动复制无回归；Codex/shell tab 无回归；`Shift+wheel` 逃生可用。\n3. 真浏览器（非 mock）+ rebuild 态走查通过；回执含上述全部取证项。\n\n## 边界 / 不做项\n\n- 纯验收，不改实现；发现 bug 回 pr1 修。\n- 不做完整鼠标（点击/选择）验收（本批 wheel-only）。\n\n> 来源：技术设计 td-6d7289 四 / spike 教训 + Codex 协商 job_34e999c482d1（PR2 owner=Claude 合理，真机验收 Codex 易测到替身 pane / 非 rebuild 态；回执须记构建版本/重启/浏览器/目标 pane/mouse flags/Jump to bottom/回归）。",
+      "priority": "high",
+      "implementation_owner": "claude",
+      "dependencies": [
+        "pr1-wheel-forward"
+      ],
+      "include": true
+    }
+  ],
+  "requirement_id": "cmqnu036df337eae0ab6d7289",
+  "carrier_task_id": "cmqnu036df337eae0ab6d7289",
+  "review_history": [
+    {
+      "at": "2026-06-21T16:49:59.848Z",
+      "actor": "ai",
+      "action": "created"
+    },
+    {
+      "at": "2026-06-21T16:56:36.273Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "user triggered su-materialize-requirement = review-gate approval"
+    },
+    {
+      "at": "2026-06-21T16:56:36.446Z",
+      "actor": "user",
+      "action": "status_changed",
+      "note": "user approved via su-materialize-requirement"
+    },
+    {
+      "at": "2026-06-21T16:56:36.926Z",
+      "actor": "user",
+      "action": "status_changed"
+    }
+  ],
+  "approved_at": "2026-06-21T16:56:36.446Z",
+  "approved_by": "user",
+  "consumed_at": "2026-06-21T16:56:36.926Z",
+  "consumed_by": "ccb_claude",
+  "consumed_from_hash": "07e4a154b5e7756fe14a8bd2c0fc682c1671db1085775c7cf9c719bc2836d4f2"
+}
