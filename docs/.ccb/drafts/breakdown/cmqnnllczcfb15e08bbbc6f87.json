@@ -1,0 +1,139 @@
+{
+  "schema_version": "breakdown-draft-v0.2",
+  "status": "consumed",
+  "carrier_task_key": "oriel-electron-desktop-bc6f87",
+  "base_task_revision": null,
+  "generated_by": "ai_session",
+  "generation_source": {
+    "cc_agent": "slot3_claude",
+    "cx_agent": "slot3_codex",
+    "ccb_job_id": "job_d96f50978387"
+  },
+  "generated_at": "2026-06-21T14:41:51.240Z",
+  "updated_at": "2026-06-21T14:49:59.306Z",
+  "plan": {
+    "title": "oriel Electron 桌面化 · 6 子任务顺序交付 + macOS deferred",
+    "summary": "按技术设计 td-bc6f87 落地 Electron 桌面化：PR1 原生承载 PoC + 可保留 adapter/harness（门槛）→ PR2 生产前端承载 + 开窗骨架（限静态+/api）→ PR3 安全骨架（随机端口 + origin 白名单 + cookie token + renderer 隔离，前移）→ PR4 运行时打通（DB userData + 空库 db push + node-pty Electron 重编 + 终端 WS 验收）→ PR5 全量页面桌面等价验收 + smoke → PR6 electron-builder 打包 + .desktop 入口 + 退役 web 形态。PR7 macOS include:false（需 mac 硬件 defer）。Codex 执行视角协商 job_d96f50978387 修正：PR3/PR4 顺序（安全骨架前移于终端验收，否则 slot-terminal WS Origin 拒桌面端、验收不可执行）、PR5 拆验收+打包、PR1 产可保留 harness、token 用 cookie。",
+    "spec_outline_md": "## 交付总览\n\n6 个子任务严格顺序交付（PR1→PR2→PR3→PR4→PR5→PR6），PR7 macOS deferred（`include:false`）。顺序即依赖：每个 PR 依赖前一个，串行执行。\n\n## 共享约束 / 文件冲突\n\n- 共享核心文件靠串行依赖避免并发改：`server/src/app.ts`（PR2 static/SPA + PR3 origin/token）、`desktop/src/main.ts`（PR1/2/3/4）、electron-builder 配置（PR4 engine/native + PR6 产物）。**不并行派**。\n- server 业务逻辑、Prisma schema 语义不改；桌面化是承载 + 启动方式变化。\n- DB 为可重建投影：仅空库 `db push`，不做数据迁移、不 `--accept-data-loss`。\n\n## 红线\n\n- slot-terminal WS 有 Origin 白名单（`slot-terminal.ws.ts:1162`）：安全骨架（PR3）必须先于终端验收（PR4），否则桌面端终端被拒、PR4 无法验收。\n- token 用 HttpOnly cookie，不用 header（web 大量裸 `fetch`/`EventSource`/WS）。\n- `db push` 依赖打包态 Prisma CLI/engine：PR4/PR6 必须确保 engine 随包可用（现 Prisma 是 devDependency）。\n- UI 原样复用，本批不做桌面 chrome 美化 / 交互增强。\n\n## 反思摘要（切片如何变化）\n\n- 同意 Codex：安全骨架前移（原 PR4 → 现 PR3）、PR5 拆验收 + 打包、PR1 产可保留 harness、cookie token。\n- 盲点修正：终端验收依赖 origin 白名单 → 安全不能放最后；db push 依赖打包态 Prisma engine 可用性。\n- owner：全部 ccb_codex 实施，Claude 做 gate/review（PR1 门槛、PR3 安全 重点审）。\n\n## 用户审查门\n\ndraft 生成后停在 review，等用户确认或 `/ccb:su-revise-breakdown`，不主动 materialize / dispatch。"
+  },
+  "subtasks": [
+    {
+      "order": 1,
+      "section_id": "pr1-native-bearer-poc",
+      "title": "原生承载 PoC + 可保留 desktop adapter/harness（门槛）",
+      "summary": "建 desktop/ 包骨架 + ServerProcessAdapter（默认 utilityProcess.fork，备选 ELECTRON_RUN_AS_NODE spawn）+ 可保留 smoke harness；验证选定机制下 node-pty 开 PTY、Prisma 查询、子进程 spawn、SIGTERM 优雅退出 四项并锁定机制。产物供后续 PR 复用，非 throwaway。",
+      "spec_section_md": "## 任务概述\n\n为整个桌面化打地基并验证最大的不确定性：现有 server 重度依赖 node-pty（伪终端）、Prisma（原生 query engine）、tmux/ccbd（子进程），它们在 Electron 运行时下能否原样跑通是全局风险。本任务建一个**可保留的 desktop 骨架**（不是一次性 spike），用它验证选定的 server 子进程机制（默认 `utilityProcess.fork`，备选 `ELECTRON_RUN_AS_NODE` spawn）能否承载这四件事，并锁定机制供后续 PR 复用。\n\n> 术语白话：node-pty＝Node 开真实终端(PTY)的原生库；Electron ABI＝Electron 内置 Node 的二进制接口，原生模块要按它重编；utilityProcess＝Electron 官方的 Node 子进程 API。\n\n## 任务分解\n\n1. 新建 `su-oriel/desktop/` 包骨架：`package.json`、最小 `main.ts`、`ServerProcessAdapter`（封装\"用选定机制起 server child + 传 env + 探活 + SIGTERM 收尾\"，二实现同接口）。\n2. `ServerProcessAdapter` 默认 `utilityProcess.fork(server/dist/index.js)`；保留 `spawn(process.execPath, …, ELECTRON_RUN_AS_NODE=1)` 分支。\n3. 写一个**可保留、可重复跑**的 smoke harness（无需加载真 UI）：在 Electron 运行时下经 adapter 起 server child，断言四项——node-pty 能开一个 PTY、Prisma 能做一次查询、能 spawn 一个 tmux/子进程、SIGTERM 后 server 优雅退出（PTY 被 killAll）。\n4. 把\"哪个机制通过/选定\"写进 `desktop/README` 或代码注释，作为 PR2+ 既定前提。\n\n## 验收标准\n\n1. `desktop/` 骨架 + `ServerProcessAdapter` + smoke harness 落地，可重复运行。\n2. 选定机制下四项断言全过：node-pty 开 PTY、Prisma 查询、子进程 spawn、SIGTERM 优雅退出。\n3. 若默认 utilityProcess 任一项不过，切 spawn fallback 并记录原因；最终锁定一个机制。\n4. 产物可被 PR2 直接复用（不丢弃重搭）。\n\n## 边界 / 不做项\n\n- 不加载真前端 UI、不接 DB userData、不做安全/打包（后续 PR）。\n- 不追求穷举测试；四项 smoke 即门槛（测试保持轻量）。\n\n> 来源：技术设计 td-bc6f87 五（PoC 门槛）/三（ServerProcessAdapter）+ Codex 协商 job_d96f50978387（PR1 应产可保留 harness 而非 throwaway）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [],
+      "include": true
+    },
+    {
+      "order": 2,
+      "section_id": "pr2-prod-frontend-hosting",
+      "title": "生产前端承载 + desktop 开窗骨架",
+      "summary": "web 补真 vite build（保留 tsc 作 typecheck）；server app.ts 加 @fastify/static + 保守 SPA fallback（仅 build 存在挂载、API/WS 先注册）；desktop main 用 adapter 起 server child 并开窗 loadURL 同源；root workspace + desktop:dev。验收限静态承载+开窗+/api，不下探 DB/native。",
+      "spec_section_md": "## 任务概述\n\n让桌面壳能显示真实界面：现在 web 没有生产产物（`build` 只是 `tsc --noEmit`），server 也不 serve 静态。本任务补齐\"生产前端 + server 静态承载 + 开窗加载\"，跑通\"打开桌面应用 → 看到真 UI → /api 通\"。客户端因全程同源 `/api` 而零改。\n\n> 术语白话：SPA fallback＝单页应用刷新某前端路由(如 /requirements/x)时，server 把非 /api 的页面请求都回 index.html，交给前端路由处理。\n\n## 任务分解\n\n1. web：`build` 加真 `vite build`（产 dist），`tsc --noEmit` 保留作 typecheck（拆成 typecheck + build 两步）；确认 web 根有 index.html 入口。\n2. server `app.ts`：注册 `@fastify/static` 指向 web 构建产物；加**保守 SPA fallback** —— 仅 `GET/HEAD`、非 `/api`、非 `/ws`、无 `Upgrade` 头、`Accept` 含 html 才回 index.html；**API/WS 路由先于 static 注册**。该挂载**仅当构建产物目录存在时生效**（dev/test 无产物时不挂载，不影响现有路径）。\n3. desktop `main.ts`：用 PR1 的 adapter 起 server child（暂用默认端口，安全在 PR3），探活后 `BrowserWindow.loadURL` 同源地址。\n4. root：`pnpm-workspace` 纳入 desktop；加 `desktop:dev` 命令（构建 web+server → 起 Electron）。\n\n## 验收标准\n\n1. `pnpm desktop:dev` 打开一个窗口，显示真实控制台 UI（非空白、非 dev server）。\n2. overview/项目列表经 `/api` 正常加载；前端路由刷新不 404（SPA fallback 生效）。\n3. `/api` 与 `/ws` 请求不被 static/fallback 误吞。\n4. 无构建产物时（纯 dev）现有 `pnpm dev:web`/`dev:server` 路径不受影响。\n\n## 边界 / 不做项\n\n- 不碰 DB userData / 原生模块重编 / 终端 WS 验收（PR4）。\n- 不做随机端口 / origin 白名单 / token（PR3）。\n- 不改任何前端组件/交互（UI 原样复用）。\n\n> 来源：技术设计 二/三/八 + Codex 协商 job_d96f50978387（PR2 限定为静态承载+开窗+/api，不下探 DB/native）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [
+        "pr1-native-bearer-poc"
+      ],
+      "include": true
+    },
+    {
+      "order": 3,
+      "section_id": "pr3-security-skeleton",
+      "title": "安全骨架前移：随机端口 + origin 白名单 + cookie token + renderer 隔离",
+      "summary": "main 分配随机端口 + per-run token；桌面 origin 注入 CORS 与 slot-terminal WS Origin 白名单（否则终端被拒）；token 用 HttpOnly/SameSite cookie（非 header，客户端零改）；renderer contextIsolation/nodeIntegration:false/sandbox。",
+      "spec_section_md": "## 任务概述\n\n把安全骨架**前移到运行时验收之前** —— 因为 slot-terminal 的 WS 有显式 Origin 白名单（`slot-terminal.ws.ts:1162`），默认只放 Vite 5173，桌面端任何 host:port 都会被拒、终端瘫痪。所以必须先让\"桌面 origin 合法 + token 机制\"就位，下一个 PR 才能真正验收终端。\n\n> 术语白话：Origin 校验＝WS 握手时 server 检查请求来自哪个网页源，不在白名单就拒；HttpOnly cookie＝只能由浏览器自动随请求带、JS 读不到的 cookie。\n\n## 任务分解\n\n1. desktop main：分配空闲**随机端口** P；生成 **per-run 随机 token** T。\n2. 桌面 origin 进白名单：main 经 env（`CCB_CORS_ALLOWED_ORIGINS=http://127.0.0.1:P`）让 CORS 与 **slot-terminal WS Origin 校验**都接受桌面 origin（先核对 WS Origin 取的是否同一 allowlist 源；不是则在桌面模式一并喂）。\n3. token = **HttpOnly/SameSite cookie**（不用 header —— web 有大量裸 `fetch`/`EventSource`/WS，header 会牵连海量调用点；cookie 同源自动带、客户端零改）：server 在桌面模式校验 API/WS 携带的 token cookie；main 在 loadURL 前经 `session.cookies.set` 注入（或首响应 Set-Cookie）。\n4. 渲染器加固：BrowserWindow `contextIsolation:true`、`nodeIntegration:false`、`sandbox:true`；最小 preload。\n5. `/api/health` 也纳入 token 校验（main 探活带 token）。\n\n## 验收标准\n\n1. 桌面 origin（127.0.0.1:P）被 CORS 与 slot-terminal WS Origin 校验接受（不再拒）。\n2. 无有效 token 的 API/WS 请求被拒；带 cookie 的通过；客户端代码无需逐处改。\n3. 随机端口生效，main 据此配置 origin 与 loadURL。\n4. 渲染器 contextIsolation/nodeIntegration:false/sandbox 生效。\n\n## 边界 / 不做项\n\n- 不引入需改大量调用点的 header 鉴权。\n- server 维持 loopback；不做对外网络暴露/账号体系。\n\n> 来源：技术设计 三（安全）/四 + Codex 协商 job_d96f50978387（安全骨架须前移于终端验收；token 用 cookie 非 header；slot-terminal.ws.ts:1162 实证 Origin 拒绝）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [
+        "pr2-prod-frontend-hosting"
+      ],
+      "include": true
+    },
+    {
+      "order": 4,
+      "section_id": "pr4-runtime-db-terminal",
+      "title": "运行时打通：DB userData + 空库 db push + node-pty 重编 + 终端 WS 验收",
+      "summary": "DATABASE_URL 指 userData 绝对路径；首启空库 db push（先于 server，且确保打包态 Prisma engine 可用）；node-pty 按 Electron ABI 用 @electron/rebuild 重编、Prisma engine 经 binaryTargets+asarUnpack 带上；端到端验收窗口内终端连 WSL tmux。",
+      "spec_section_md": "## 任务概述\n\n打通桌面态运行时三件事：DB 落到可写的 userData、原生模块按 Electron ABI 跑、终端真正连通。前置安全骨架（PR3）已就位，本 PR 才能端到端验收\"窗口里开终端\"。\n\n> 术语白话：userData＝Electron 给每个应用的可写数据目录（打包后程序目录通常只读）；db push＝按 schema 在空库建表，不做数据迁移；binaryTargets＝告诉 Prisma 该带哪些平台的 query engine。\n\n## 任务分解\n\n1. DB→userData：desktop main 启动前 set `DATABASE_URL=file:<app.getPath('userData')>/oriel.db`（绝对路径）。\n2. 首启初始化：DB 不存在时，**在 server child 启动前**跑空库 `db push` 建表（现 `index.ts` 顶层 import Prisma，空库无表会在后台查询炸）。**确保打包态有可用的 Prisma CLI/engine** —— 现 Prisma 是 server devDependency，打包需把 `schema.prisma` + generated client + query engine 一并带上，必要时用编程式 db push 而非依赖全局 CLI。\n3. 原生模块：node-pty 按 **Electron ABI 用 `@electron/rebuild` 重编**；Prisma engine 走 `binaryTargets` + electron-builder `files`/`asarUnpack` 显式带上（与 node-pty 的 ABI 重编是两类问题，别混）。\n4. 终端端到端验收：窗口里打开需求详情/slot 终端，确认 xterm 经同源 WS 连到 server child 的 node-pty（Origin 在白名单、带 token cookie）→ tmux 跑起来。\n\n## 验收标准\n\n1. DB 写入 `userData/oriel.db`；删库后重启能首启 `db push` 重建（可重建投影）。\n2. node-pty 在 Electron ABI 下加载成功，能开 PTY。\n3. `desktop:dev` 下窗口内终端连通、可交互（连到 WSL tmux）。\n4. Prisma 查询在桌面态正常（engine 路径正确）。\n\n## 边界 / 不做项\n\n- 不做 Prisma 数据迁移/版本升级迁移（仅空库 db push；schema 变靠重建）。\n- 不在真实数据上 `--accept-data-loss`。\n- 不做 electron-builder 最终产物（PR6）。\n\n> 来源：技术设计 三/四/六/十 + Codex 协商 job_d96f50978387（db push 依赖打包态 Prisma CLI/engine 风险；坚持空库 db push 不混迁移）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [
+        "pr3-security-skeleton"
+      ],
+      "include": true
+    },
+    {
+      "order": 5,
+      "section_id": "pr5-desktop-equivalence-acceptance",
+      "title": "全量页面桌面等价验收 + 自动化 smoke",
+      "summary": "逐页验收 overview/documents/tasks/requirements/sprints/runs/reconcile/settings/anchors/ai-cli 在桌面窗口与 web 态等价；终端/AI CLI/上传/扫描/节点动作可用；补可自动化 smoke + WSLg 手工清单。",
+      "spec_section_md": "## 任务概述\n\n确认桌面态与现 web 态功能等价：所有页面在 Electron 窗口里都正常工作。把\"页面功能验收\"和\"打包发布\"（PR6）分开 —— 两者失败面不同（UI 行为 vs 打包/引擎/入口），混在一个 gate 里定位返工慢。\n\n## 任务分解\n\n1. 逐页验收：overview / documents / tasks / requirements（含详情、breakdown review）/ sprints / runs / reconcile / settings / anchors(slots) / ai-cli，在桌面窗口里功能与 web 态等价。\n2. 终端 / AI CLI 的 WS 面、文件上传(multipart)、扫描触发、节点动作等交互在桌面态可用。\n3. 能自动化的部分补 smoke（如经 adapter 起 server + 请求关键 `/api` + 一个 WS 握手）；不能自动化的（WSLg 真窗口观感）列**手工验收清单**。\n\n## 验收标准\n\n1. 上述全部页面在桌面窗口可正常加载与操作，无 web 态没有的回归。\n2. 终端、AI CLI、上传、扫描、节点动作在桌面态可用。\n3. 自动化 smoke 通过 + 手工 WSLg 清单走查通过。\n\n## 边界 / 不做项\n\n- 不做 electron-builder 产物 / .desktop / root 退役（PR6）。\n- 不改页面交互（等价验收，不做 UI 增强）。\n- 测试保持轻量：覆盖关键链路即可，不穷举每页每分支。\n\n> 来源：技术设计 五（测试策略）+ Codex 协商 job_d96f50978387（PR5 拆为验收 / 打包两 PR）。",
+      "priority": "medium",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [
+        "pr4-runtime-db-terminal"
+      ],
+      "include": true
+    },
+    {
+      "order": 6,
+      "section_id": "pr6-package-and-retire-web",
+      "title": "electron-builder 打包 + .desktop 入口 + 退役 web 形态",
+      "summary": "electron-builder linux 产物（asarUnpack node-pty/.node 与 Prisma engine）+ .desktop 入口（WSLg 开始菜单）+ 单一版本号；root 命令以桌面为主形态，退役分别起 web-serving 的交付形态（dev 路径保留）。",
+      "spec_section_md": "## 任务概述\n\n产出可分发的带版本桌面产物，并把 web 形态正式退役。打包（asarUnpack 原生/engine、.desktop 入口、WSLg）是和页面验收不同的失败面，单独成 gate。\n\n## 任务分解\n\n1. electron-builder 配置：target linux（AppImage 或 dir）；`files` 带上 server/dist + web/dist + Prisma schema/generated/engine；对 node-pty 的 `.node` 与 Prisma engine 做 `asarUnpack`（或不打 asar）。\n2. 入口：装 `.desktop` 条目，让 WSLg 在 Windows 开始菜单出现图标；产物带统一版本号（单一 version 源）。\n3. 退役 web 形态：root 命令以\"起桌面应用\"为主形态；分别起 `dev:web`+`dev:server` 仍保留作开发用，但不再作为交付/分发形态（README/命令对齐）。\n4. 端到端：双击产物 → WSLg 出窗 → 全页面 + 终端可用 → DB 写 userData。\n\n## 验收标准\n\n1. 产出带版本号的 linux 桌面产物；双击/启动后窗口出现在 Windows 桌面（WSLg）。\n2. 打包态下 node-pty 与 Prisma engine 路径正确、终端与 DB 正常（非 dev 态也成立）。\n3. `.desktop` 入口可用；单一版本号。\n4. root 命令/README 以桌面为主形态，web 分别起的交付形态退役（dev 路径仍在）。\n\n## 边界 / 不做项\n\n- 不做代码签名 / 公证 / 应用商店、不做自动更新（需求已排除）。\n- 不打包 tmux/ccbd/ccb/claude/codex（假定宿主已装）。\n- 不含 macOS（PR7，需 mac 硬件 deferred）。\n\n> 来源：技术设计 八/九/十 + Codex 协商 job_d96f50978387（PR5 拆出打包 PR；打包失败面独立；分发体验不等于\"已完成\"）。",
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [
+        "pr5-desktop-equivalence-acceptance"
+      ],
+      "include": true
+    },
+    {
+      "order": 7,
+      "section_id": "pr7-macos-build",
+      "title": "macOS 构建（需 mac 硬件，deferred）",
+      "summary": "与 Linux 同栈，仅原生模块按 mac 平台重编/带上；需 mac 硬件，WSL 无法构建验证，故 include:false defer。",
+      "spec_section_md": "## 任务概述\n\nmacOS 桌面构建。与 Linux 同一套 Electron+Node 栈，仅原生模块（node-pty / Prisma engine）按 macOS 平台重编/带上。**本任务 deferred（`include:false`）**：构建/验证 macOS 产物需要 mac 硬件，当前开发机是 WSL/Linux，无法构建验证，故不进入本轮执行链；待 mac 硬件就绪再激活。\n\n## 任务分解（待 mac 硬件就绪）\n\n1. electron-builder 加 mac target；node-pty 按 mac ABI 重编；Prisma `binaryTargets` 加 darwin。\n2. 在 mac 上跑 PR5 等价的页面 + 终端验收。\n\n## 验收标准（待激活）\n\n1. mac 产物可启动、页面 + 终端可用、DB 写 userData。\n\n## 边界 / 不做项\n\n- 需 mac 硬件；WSL 无法构建/验证，故 defer。\n- 不签名 / 公证。\n\n> 来源：需求 六（macOS 顺带）+ 技术设计 八（macOS 后续）+ Codex 协商 job_d96f50978387（macOS PR defer 合理，不进本轮执行链）。",
+      "priority": "low",
+      "implementation_owner": "ccb_codex",
+      "dependencies": [
+        "pr6-package-and-retire-web"
+      ],
+      "include": false
+    }
+  ],
+  "requirement_id": "cmqnnllczcfb15e08bbbc6f87",
+  "carrier_task_id": "cmqnnllczcfb15e08bbbc6f87",
+  "review_history": [
+    {
+      "at": "2026-06-21T14:41:51.267Z",
+      "actor": "ai",
+      "action": "created"
+    },
+    {
+      "at": "2026-06-21T14:49:58.027Z",
+      "actor": "user",
+      "action": "status_changed"
+    },
+    {
+      "at": "2026-06-21T14:49:58.199Z",
+      "actor": "user",
+      "action": "status_changed"
+    },
+    {
+      "at": "2026-06-21T14:49:59.306Z",
+      "actor": "user",
+      "action": "status_changed"
+    }
+  ],
+  "approved_at": "2026-06-21T14:49:58.199Z",
+  "approved_by": "user",
+  "consumed_at": "2026-06-21T14:49:59.306Z",
+  "consumed_by": "ccb_claude",
+  "consumed_from_hash": "b9ae4b6126c05b5573277bb75db202c233835db434d1411276d73ccc66913615"
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "requirement-worktree-v0.2",
   "requirement_id": "cmqi4o7fac62964c720d4f59f",
-  "aggregate_status": "ready",
+  "aggregate_status": "archived",
   "spaces": [
     {
       "space_id": "root",
@@ -11,9 +11,9 @@
       "branch": "ccb/req-cmqi4o7fac62964c720d4f59f",
       "target_branch": "main",
       "base_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
-      "status": "ready",
+      "status": "archived",
       "merged_branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917",
-      "target_sha_after_merge": "70015dcd7e75d6abdd8bfbf8dcdfbbbfc7bd8862",
+      "target_sha_after_merge": "4e02f651138fd19efa3a4522eaf156091e9299a1",
       "merged_at": "2026-06-19T05:39:02.194Z",
       "merge": {
         "target_branch": "main",
@@ -21,7 +21,7 @@
         "canonical_sync": {
           "status": "committed",
           "committed": true,
-          "commitSha": "70015dcd7e75d6abdd8bfbf8dcdfbbbfc7bd8862",
+          "commitSha": "4e02f651138fd19efa3a4522eaf156091e9299a1",
           "paths": [
             "docs/.ccb/events/journal.jsonl",
             "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
@@ -51,8 +51,11 @@
         "merge_stdout": "",
         "merge_stderr": ""
       },
-      "archived_at": null,
-      "archive": null,
+      "archived_at": "2026-06-19T07:20:15.265Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "a346a09230dbc7c25040a95fccb858b16ab01917"
+      },
       "discarded_at": null,
       "reopened_at": "2026-06-19T06:07:39.455Z",
       "last_error": null
@@ -65,7 +68,7 @@
       "branch": "ccb/req-cmqi4o7fac62964c720d4f59f",
       "target_branch": "main",
       "base_sha": "e01496dcd3affab144e0395633dea5295f3be713",
-      "status": "ready",
+      "status": "archived",
       "merged_branch_sha": "e01496dcd3affab144e0395633dea5295f3be713",
       "target_sha_after_merge": "e01496dcd3affab144e0395633dea5295f3be713",
       "merged_at": "2026-06-19T05:39:02.321Z",
@@ -76,8 +79,11 @@
         "merge_stdout": "",
         "merge_stderr": ""
       },
-      "archived_at": null,
-      "archive": null,
+      "archived_at": "2026-06-19T07:20:15.425Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "e01496dcd3affab144e0395633dea5295f3be713"
+      },
       "discarded_at": null,
       "reopened_at": "2026-06-19T06:07:39.455Z",
       "last_error": null
@@ -90,19 +96,22 @@
       "branch": "ccb/req-cmqi4o7fac62964c720d4f59f",
       "target_branch": "main",
       "base_sha": "1efb8125c6039f6e90958d2db79e7d45a7dd6ee4",
-      "status": "ready",
-      "merged_branch_sha": "f40af115ab1285c31739fabe34e5989dea48ed6b",
-      "target_sha_after_merge": "f40af115ab1285c31739fabe34e5989dea48ed6b",
+      "status": "archived",
+      "merged_branch_sha": "84f579b68562a296c057b61ce6d0208b9d337e47",
+      "target_sha_after_merge": "84f579b68562a296c057b61ce6d0208b9d337e47",
       "merged_at": "2026-06-19T05:39:02.421Z",
       "merge": {
         "target_branch": "main",
         "warnings": [],
         "canonical_sync": null,
-        "merge_stdout": "Updating 0defa1b..f40af11\nFast-forward\n web/src/lib/project-filter.spec.ts | 14 ++++++--------\n web/src/lib/project-filter.ts      | 32 +++++++++++---------------------\n 2 files changed, 17 insertions(+), 29 deletions(-)\n",
+        "merge_stdout": "Updating f40af11..84f579b\nFast-forward\n web/src/components/layout/ProjectStrip.module.css | 26 ++++++++++++--------\n web/src/lib/project-filter.spec.ts                |  8 +++---\n web/src/lib/project-filter.ts                     | 30 ++++++++++++++---------\n 3 files changed, 39 insertions(+), 25 deletions(-)\n",
         "merge_stderr": ""
       },
-      "archived_at": null,
-      "archive": null,
+      "archived_at": "2026-06-19T07:20:15.579Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "84f579b68562a296c057b61ce6d0208b9d337e47"
+      },
       "discarded_at": null,
       "reopened_at": "2026-06-19T06:07:39.455Z",
       "last_error": null
@@ -115,7 +124,7 @@
       "branch": "ccb/req-cmqi4o7fac62964c720d4f59f",
       "target_branch": "main",
       "base_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
-      "status": "ready",
+      "status": "archived",
       "merged_branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
       "target_sha_after_merge": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
       "merged_at": "2026-06-19T05:39:02.498Z",
@@ -126,8 +135,11 @@
         "merge_stdout": "",
         "merge_stderr": ""
       },
-      "archived_at": null,
-      "archive": null,
+      "archived_at": "2026-06-19T07:20:15.677Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f"
+      },
       "discarded_at": null,
       "reopened_at": "2026-06-19T06:07:39.455Z",
       "last_error": null
@@ -140,10 +152,10 @@
       "from_space": "su-ccb-claude-plugin",
       "to_space": "root",
       "submodule_path": "su-ccb-claude-plugin",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "e01496dcd3affab144e0395633dea5295f3be713",
+      "noop": true,
+      "synced_at": "2026-06-19T06:09:17.086Z",
       "last_error": null
     },
     {
@@ -152,10 +164,10 @@
       "from_space": "su-oriel",
       "to_space": "root",
       "submodule_path": "su-oriel",
-      "status": "pending",
-      "synced_commit_sha": null,
+      "status": "synced",
+      "synced_commit_sha": "125521cd8fabc149d647424077eef71d5fa95cc0",
       "noop": false,
-      "synced_at": null,
+      "synced_at": "2026-06-19T06:09:17.360Z",
       "last_error": null
     },
     {
@@ -164,10 +176,10 @@
       "from_space": "su-ccb-codex-skills",
       "to_space": "root",
       "submodule_path": "su-ccb-codex-skills",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "noop": true,
+      "synced_at": "2026-06-19T06:09:17.537Z",
       "last_error": null
     }
   ],
@@ -178,5 +190,5 @@
   },
   "last_error": null,
   "created_at": "2026-06-18T16:41:16.452Z",
-  "updated_at": "2026-06-19T06:07:39.455Z"
+  "updated_at": "2026-06-19T07:20:15.740Z"
 }

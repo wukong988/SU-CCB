@@ -1,7 +1,7 @@
 {
   "schema_version": "requirement-worktree-v0.2",
   "requirement_id": "cmqnu036df337eae0ab6d7289",
-  "aggregate_status": "escalated",
+  "aggregate_status": "archived",
   "spaces": [
     {
       "space_id": "root",
@@ -11,44 +11,79 @@
       "branch": "ccb/req-cmqnu036df337eae0ab6d7289",
       "target_branch": "main",
       "base_sha": "1b0bb1ca2bb73139e6eb93260bbfebf65f3a9cfa",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "1b0bb1ca2bb73139e6eb93260bbfebf65f3a9cfa",
+      "target_sha_after_merge": "f4dcc76e71f16d1ab183b2f1ec9ce22c1504086c",
+      "merged_at": "2026-06-28T09:00:02.821Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": {
+          "status": "committed",
+          "committed": true,
+          "commitSha": "f4dcc76e71f16d1ab183b2f1ec9ce22c1504086c",
+          "paths": [
+            "docs/.ccb/events/journal.jsonl",
+            "docs/00_文档地图.md",
+            "docs/.ccb/drafts/breakdown/cmqnu036df337eae0ab6d7289.json",
+            "docs/.ccb/worktrees/cmqnu036df337eae0ab6d7289.json",
+            "docs/02_需求设计/bug-需求详情的终端向上滚动只能看到一屏-6d7289-需求.md",
+            "docs/03_开发计划/bug-需求详情终端滚轮转发可滚claude历史-6d7289-技术设计.md",
+            "docs/03_开发计划/后端报-pane-mouse-state-前端-onwheel-滚轮合成-sgr1006-转发-含单测-1fb0f5-开发任务.md",
+            "docs/03_开发计划/真浏览器-真-claude-亲自验收滚轮滚历史-回归-6c5699-开发任务.md"
+          ],
+          "allowlist": [
+            "docs/02_需求设计/bug-需求详情的终端向上滚动只能看到一屏-6d7289-需求.md",
+            "docs/03_开发计划/bug-需求详情终端滚轮转发可滚claude历史-6d7289-技术设计.md",
+            "docs/03_开发计划/后端报-pane-mouse-state-前端-onwheel-滚轮合成-sgr1006-转发-含单测-1fb0f5-开发任务.md",
+            "docs/03_开发计划/真浏览器-真-claude-亲自验收滚轮滚历史-回归-6c5699-开发任务.md",
+            "docs/00_文档地图.md",
+            "docs/.ccb/events/journal.jsonl",
+            "docs/.ccb/worktrees/cmqnu036df337eae0ab6d7289.json",
+            "docs/.ccb/drafts/breakdown/cmqnu036df337eae0ab6d7289.json"
+          ],
+          "tolerated_paths": [
+            "docs/.ccb/drafts/breakdown/cmqnnllczcfb15e08bbbc6f87.json",
+            "docs/.ccb/drafts/breakdown/yhbwmdxilidcvp0eh4mcwhud.json",
+            "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
+            "docs/.ccb/worktrees/cmqnnllczcfb15e08bbbc6f87.json",
+            "docs/.ccb/worktrees/yhbwmdxilidcvp0eh4mcwhud.json",
+            "docs/02_需求设计/ui界面做桌面级应用程序-bc6f87-需求.md",
+            "docs/02_需求设计/优化-ui交互流程-plugin流程优化-263bbe-需求.md",
+            "docs/02_需求设计/优化-产物模板的外置自定义方案-243bd3-需求.md",
+            "docs/02_需求设计/优化-协作流程按风险分级-mcwhud-需求.md",
+            "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
+            "docs/03_开发计划/7-节点接线-always-on-文案修订-334d0c-开发任务.md",
+            "docs/03_开发计划/classifier-l1-sink-manifest-coverage-基础-corpus-2d9c2f-开发任务.md",
+            "docs/03_开发计划/collaboration-profile-resolver-03217c-开发任务.md",
+            "docs/03_开发计划/console-eventjournal-投影-e2cd86-开发任务.md",
+            "docs/03_开发计划/electron-builder-打包-desktop-入口-退役-web-形态-4484a9-开发任务.md",
+            "docs/03_开发计划/golden-分布-集成测试-ddcdcf-开发任务.md",
+            "docs/03_开发计划/kernel-plugin-数据契约-54fa8c-开发任务.md",
+            "docs/03_开发计划/l2-a-sql-mybatis-schema-analyzer-7c8b60-开发任务.md",
+            "docs/03_开发计划/l2-b-route-signature-shadow-route-analyzer-fc7793-开发任务.md",
+            "docs/03_开发计划/l2-c-sink-graph-mq-config-auth-enum-analyzer-8e287f-开发任务.md",
+            "docs/03_开发计划/oriel桌面化-electron-bc6f87-技术设计.md",
+            "docs/03_开发计划/traceability-policy-与-artifact-minima-7558a6-开发任务.md",
+            "docs/03_开发计划/优化-协作流程按风险分级-mcwhud-技术设计.md",
+            "docs/03_开发计划/全量页面桌面等价验收-自动化-smoke-f86f9f-开发任务.md",
+            "docs/03_开发计划/原生承载-poc-可保留-desktop-adapter-harness-门槛-3269f2-开发任务.md",
+            "docs/03_开发计划/安全骨架前移-随机端口-origin-白名单-cookie-token-renderer-隔离-47f424-开发任务.md",
+            "docs/03_开发计划/生产前端承载-desktop-开窗骨架-f0860c-开发任务.md",
+            "docs/03_开发计划/运行时打通-db-userdata-空库-db-push-node-pty-重编-终端-ws-验收-ea51ce-开发任务.md"
+          ]
+        },
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-28T09:00:57.649Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "1b0bb1ca2bb73139e6eb93260bbfebf65f3a9cfa"
+      },
       "discarded_at": null,
       "reopened_at": null,
-      "last_error": {
-        "op": "merge",
-        "reason": "canonical_dirty_outside_allowlist",
-        "at": "2026-06-22T03:39:18.855Z",
-        "status": "escalated",
-        "requirementId": "cmqnu036df337eae0ab6d7289",
-        "path": "/home/sue/dev/SU-CCB",
-        "porcelain": " M README.md\n M su-ccb-claude-plugin\n M su-oriel",
-        "tolerated_paths": [
-          "docs/.ccb/drafts/breakdown/cmqnnllczcfb15e08bbbc6f87.json",
-          "docs/.ccb/drafts/breakdown/yhbwmdxilidcvp0eh4mcwhud.json",
-          "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
-          "docs/.ccb/worktrees/cmqnnllczcfb15e08bbbc6f87.json",
-          "docs/02_需求设计/ui界面做桌面级应用程序-bc6f87-需求.md",
-          "docs/02_需求设计/优化-ui交互流程-plugin流程优化-263bbe-需求.md",
-          "docs/02_需求设计/优化-产物模板的外置自定义方案-243bd3-需求.md",
-          "docs/02_需求设计/优化-协作流程按风险分级-mcwhud-需求.md",
-          "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
-          "docs/03_开发计划/electron-builder-打包-desktop-入口-退役-web-形态-4484a9-开发任务.md",
-          "docs/03_开发计划/oriel桌面化-electron-bc6f87-技术设计.md",
-          "docs/03_开发计划/优化-协作流程按风险分级-mcwhud-技术设计.md",
-          "docs/03_开发计划/全量页面桌面等价验收-自动化-smoke-f86f9f-开发任务.md",
-          "docs/03_开发计划/原生承载-poc-可保留-desktop-adapter-harness-门槛-3269f2-开发任务.md",
-          "docs/03_开发计划/安全骨架前移-随机端口-origin-白名单-cookie-token-renderer-隔离-47f424-开发任务.md",
-          "docs/03_开发计划/生产前端承载-desktop-开窗骨架-f0860c-开发任务.md",
-          "docs/03_开发计划/运行时打通-db-userdata-空库-db-push-node-pty-重编-终端-ws-验收-ea51ce-开发任务.md"
-        ],
-        "space_id": "root"
-      }
+      "last_error": null
     },
     {
       "space_id": "su-ccb-claude-plugin",
@@ -58,13 +93,22 @@
       "branch": "ccb/req-cmqnu036df337eae0ab6d7289",
       "target_branch": "main",
       "base_sha": "bf45f199c678700369ada2b2a8b33bc91552a449",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "bf45f199c678700369ada2b2a8b33bc91552a449",
+      "target_sha_after_merge": "9bbc84e6d7118cfe3fd7dbf5b077b8249ab01a4a",
+      "merged_at": "2026-06-28T09:00:02.997Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-28T09:00:57.823Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "bf45f199c678700369ada2b2a8b33bc91552a449"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -77,13 +121,22 @@
       "branch": "ccb/req-cmqnu036df337eae0ab6d7289",
       "target_branch": "main",
       "base_sha": "250f79f453c71ee534850b16e2aae87091c13e66",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "018151d1b175fdf2e124090f7648aadf94827ab6",
+      "target_sha_after_merge": "3c89ac394c8cff225bb3f80fef7942d5fc27192b",
+      "merged_at": "2026-06-28T09:00:03.110Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-28T09:00:58.608Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "018151d1b175fdf2e124090f7648aadf94827ab6"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -96,13 +149,22 @@
       "branch": "ccb/req-cmqnu036df337eae0ab6d7289",
       "target_branch": "main",
       "base_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
-      "status": "ready",
-      "merged_branch_sha": null,
-      "target_sha_after_merge": null,
-      "merged_at": null,
-      "merge": null,
-      "archived_at": null,
-      "archive": null,
+      "status": "archived",
+      "merged_branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "target_sha_after_merge": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "merged_at": "2026-06-28T09:00:03.276Z",
+      "merge": {
+        "target_branch": "main",
+        "warnings": [],
+        "canonical_sync": null,
+        "merge_stdout": "",
+        "merge_stderr": ""
+      },
+      "archived_at": "2026-06-28T09:00:58.798Z",
+      "archive": {
+        "target_branch": "main",
+        "branch_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f"
+      },
       "discarded_at": null,
       "reopened_at": null,
       "last_error": null
@@ -115,10 +177,10 @@
       "from_space": "su-ccb-claude-plugin",
       "to_space": "root",
       "submodule_path": "su-ccb-claude-plugin",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "9bbc84e6d7118cfe3fd7dbf5b077b8249ab01a4a",
+      "noop": true,
+      "synced_at": "2026-06-28T09:00:03.584Z",
       "last_error": null
     },
     {
@@ -127,10 +189,10 @@
       "from_space": "su-oriel",
       "to_space": "root",
       "submodule_path": "su-oriel",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "3c89ac394c8cff225bb3f80fef7942d5fc27192b",
+      "noop": true,
+      "synced_at": "2026-06-28T09:00:03.819Z",
       "last_error": null
     },
     {
@@ -139,10 +201,10 @@
       "from_space": "su-ccb-codex-skills",
       "to_space": "root",
       "submodule_path": "su-ccb-codex-skills",
-      "status": "pending",
-      "synced_commit_sha": null,
-      "noop": false,
-      "synced_at": null,
+      "status": "synced",
+      "synced_commit_sha": "12b6b52f082d84af9e060e345eb963b9073e7a9f",
+      "noop": true,
+      "synced_at": "2026-06-28T09:00:04.109Z",
       "last_error": null
     }
   ],
@@ -151,35 +213,7 @@
     "schema_version": "implementation-topology-v0.1",
     "content_hash": "7ac179da7822d7cc9454fdb9a3012031c393808cf9ee804a6ad9dae0f1e8e189"
   },
-  "last_error": {
-    "op": "merge",
-    "reason": "canonical_dirty_outside_allowlist",
-    "at": "2026-06-22T03:39:18.855Z",
-    "status": "escalated",
-    "requirementId": "cmqnu036df337eae0ab6d7289",
-    "path": "/home/sue/dev/SU-CCB",
-    "porcelain": " M README.md\n M su-ccb-claude-plugin\n M su-oriel",
-    "tolerated_paths": [
-      "docs/.ccb/drafts/breakdown/cmqnnllczcfb15e08bbbc6f87.json",
-      "docs/.ccb/drafts/breakdown/yhbwmdxilidcvp0eh4mcwhud.json",
-      "docs/.ccb/worktrees/cmqi4o7fac62964c720d4f59f.json",
-      "docs/.ccb/worktrees/cmqnnllczcfb15e08bbbc6f87.json",
-      "docs/02_需求设计/ui界面做桌面级应用程序-bc6f87-需求.md",
-      "docs/02_需求设计/优化-ui交互流程-plugin流程优化-263bbe-需求.md",
-      "docs/02_需求设计/优化-产物模板的外置自定义方案-243bd3-需求.md",
-      "docs/02_需求设计/优化-协作流程按风险分级-mcwhud-需求.md",
-      "docs/02_需求设计/优化-界面交互升级优化-d4f59f-需求.md",
-      "docs/03_开发计划/electron-builder-打包-desktop-入口-退役-web-形态-4484a9-开发任务.md",
-      "docs/03_开发计划/oriel桌面化-electron-bc6f87-技术设计.md",
-      "docs/03_开发计划/优化-协作流程按风险分级-mcwhud-技术设计.md",
-      "docs/03_开发计划/全量页面桌面等价验收-自动化-smoke-f86f9f-开发任务.md",
-      "docs/03_开发计划/原生承载-poc-可保留-desktop-adapter-harness-门槛-3269f2-开发任务.md",
-      "docs/03_开发计划/安全骨架前移-随机端口-origin-白名单-cookie-token-renderer-隔离-47f424-开发任务.md",
-      "docs/03_开发计划/生产前端承载-desktop-开窗骨架-f0860c-开发任务.md",
-      "docs/03_开发计划/运行时打通-db-userdata-空库-db-push-node-pty-重编-终端-ws-验收-ea51ce-开发任务.md"
-    ],
-    "space_id": "root"
-  },
+  "last_error": null,
   "created_at": "2026-06-22T01:58:48.997Z",
-  "updated_at": "2026-06-22T03:39:18.855Z"
+  "updated_at": "2026-06-28T09:00:58.886Z"
 }

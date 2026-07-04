@@ -1,0 +1,186 @@
+{
+  "schema_version": "breakdown-draft-v0.2",
+  "status": "consumed",
+  "carrier_task_key": "协作流程按风险分级",
+  "base_task_revision": null,
+  "generated_at": "2026-06-21T17:04:20.397Z",
+  "updated_at": "2026-06-22T12:35:19.926Z",
+  "generated_by": "ai_session",
+  "generation_source": {
+    "cc_agent": "slot1_claude",
+    "ccb_job_id": "job_2e75fc6cba14"
+  },
+  "plan": {
+    "title": "协作流程按风险分级 · collaboration_profile resolver 实现",
+    "summary": "把按风险分级落成可执行 classifier（L1 路径 + L2 三类语义 analyzer）+ collaboration.profile resolver（option C / 语义覆盖三型 / 两次判定 / risk_envelope）+ 7 节点接线 + Console 投影 + golden 回归；一次到位（L1+L2 完整后上线）。",
+    "spec_outline_md": "## 交付概要\n- 地基：数据契约（pr1）+ Console 投影（pr2）。\n- classifier：L1+sink（pr4）+ L2 三 analyzer（pr5 SQL / pr6 route-sig / pr7 sink-graph），各带红线 fixture。\n- 组装：resolver（pr8）；7 节点接线+文案（pr9）；golden 集成（pr10）。\n- 策略：traceability-policy（pr3）冻结产物下限字段，供 pr8/pr9。\n## 执行链\npr1→pr2；pr1→pr4→{pr5,pr6,pr7}→pr8→pr9；pr3 早做先冻结字段名；pr10 依赖 pr5/6/7/8。\n## 边界\n本需求实现自身按本规则分级：钱/契约/迁移类（pr1/pr5/pr7/pr8）full，节点文案（pr9）standard，policy（pr3）standard。"
+  },
+  "subtasks": [
+    {
+      "section_id": "pr1-kernel-contract",
+      "order": 1,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [],
+      "title": "kernel/plugin 数据契约",
+      "summary": "state-schema 加 risk_envelope 与 collaboration_profile 输出结构；plugin 新增 2 个 EventJournal 事件 payload 与 emit helper。",
+      "spec_section_md": "## 任务概述\n定义本需求 kernel/plugin 侧的数据契约：state-schema 新增 risk_envelope 与 collaboration_profile 输出，plugin 新增两个事件的 payload 与 emit helper。\n## 任务分解\n- state-schema 加 risk_envelope：typed surface_ref（table/api/money_sink/permission_scope）+ 按面类型 close_evidence + status（open/partially_closed/closed）。\n- state-schema 加 collaboration_profile 输出（ceremony_tier/classifier_coverage/pass/consult_required/semantic_overrides/artifact_minima/verification_minimum/risk_basis/negative_evidence/waivers）。\n- plugin appendEvent 支持 collaboration_profile_decided（合并 risk_basis）与 risk_envelope_updated。\n- 更新 state lint（lint_state.py）。\n## 验收标准\n- state-schema 校验通过；两个新事件经 appendEvent 可写、idempotency 正常；lint_state 对新字段不误报。\n## 边界\n仅 kernel/plugin 侧；Console 投影在 pr2；不实现 classifier/resolver 逻辑。\n## 依赖与 owner\n无依赖；owner ccb_codex，契约决策由 claude review。"
+    },
+    {
+      "section_id": "pr2-console-projection",
+      "order": 2,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr1-kernel-contract"
+      ],
+      "title": "Console EventJournal 投影",
+      "summary": "Console 承接 pr1 两个新事件：event types、Zod schema、projector、event-store contract 测试。",
+      "spec_section_md": "## 任务概述\nConsole 侧承接 pr1 的两个新事件，独立的严格契约面。\n## 任务分解\n- EVENT_JOURNAL_EVENT_TYPES 加 collaboration_profile_decided / risk_envelope_updated。\n- Zod discriminated union schema 补两事件。\n- projector 投影 + event-store contract 测试。\n## 验收标准\n- 两事件经 watcher/scan 可投影、不被 schema 拒；contract 测试通过。\n## 边界\n仅后端 schema/projector；前端可视化映射不在本任务（列为后续 follow-up）。\n## 依赖与 owner\n依赖 pr1（事件 payload 形态须先冻结）；owner ccb_codex。"
+    },
+    {
+      "section_id": "pr3-traceability-policy",
+      "order": 3,
+      "priority": "medium",
+      "implementation_owner": "claude",
+      "include": true,
+      "dependencies": [],
+      "title": "traceability-policy 与 artifact_minima",
+      "summary": "立 kernel reference（借 R2 模式、不升格 R2），冻结各产物 artifact_minima 字段名与下限，供 pr8/pr9 引用。",
+      "spec_section_md": "## 任务概述\n立 references/kernel/traceability-policy.md，借 document-expression-spec R2 的\"自适应+显式豁免\"模式（不升格 R2），定义各产物 artifact_minima 字段名与下限。\n## 任务分解\n- 写 traceability-policy reference：可追溯骨架字段、各产物（requirement/technical_design/dev_task/review/archive）下限、waiver/negative_evidence 格式、skip_with_provenance。\n- 冻结 artifact_minima 字段名（供 pr8 resolver、pr9 节点文案引用）。\n## 验收标准\n- reference 自洽；artifact_minima 字段名稳定、被 pr8/pr9 引用无歧义。\n## 边界\n只写策略文档，不改 R2，不写 resolver 代码。\n## 依赖与 owner\n无前置依赖，但 pr8/pr9 依赖其字段名（须先于二者冻结）；owner claude（kernel reference 写作 lane）。"
+    },
+    {
+      "section_id": "pr4-classifier-l1-sink",
+      "order": 4,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr1-kernel-contract"
+      ],
+      "title": "classifier L1 + sink_manifest + coverage + 基础 corpus",
+      "summary": "L1 路径/diff 快判 + 项目级 sink_manifest schema + yudao 默认清单 + classifier_coverage 框架 + 基础 corpus fixture。",
+      "spec_section_md": "## 任务概述\nclassifier 第一层（路径/diff 快判）+ 项目级 sink_manifest + coverage 框架 + 基础 corpus fixture。\n## 任务分解\n- L1：CREATE/ALTER-ADD-null/新 controller 文件=加法；ALTER-MODIFY/DROP、改 *-api、改现有方法签名=破旧→full-surface。\n- sink_manifest schema（service/table/api/event/topic）+ yudao 默认清单。\n- classifier_coverage skeleton：无法解析的面标 partial，floor=standard/full，绝不降 lite。\n- 基础 corpus fixture（供 L2 analyzer 与 golden 复用）。\n## 验收标准\n- L1 加法/破旧分类正确；coverage=partial 时不降 lite；基础 corpus 跑通。\n## 边界\n只做 L1 与 manifest/coverage 框架；L2 语义分析在 pr5/pr6/pr7。\n## 依赖与 owner\n依赖 pr1；owner ccb_codex。"
+    },
+    {
+      "section_id": "pr5-l2-sql-schema",
+      "order": 5,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr1-kernel-contract",
+        "pr4-classifier-l1-sink"
+      ],
+      "title": "L2-A：SQL/MyBatis/schema analyzer",
+      "summary": "SQL AST 辨 ALTER ADD NOT NULL DEFAULT/新唯一索引/约束，MyBatis XML 扫描；自带红线 fixture。",
+      "spec_section_md": "## 任务概述\nL2 第一类 analyzer：SQL/MyBatis/schema，是 schema laundering 洞的专属验收面。\n## 任务分解\n- SQL AST：ADD-NULL=加法；ADD-NOT-NULL-DEFAULT/UNIQUE/constraint=standard；大表/在线迁移/回填/无 rollback/默认值改语义=full。\n- MyBatis XML 扫描接入。\n- 随包红线 fixture：ALTER ADD NOT NULL DEFAULT、新唯一索引 → 断言不得 lite。\n## 验收标准\n- 上述危险 DDL 全部不判 lite；红线 fixture 随包通过。\n## 边界\n只做 SQL/MyBatis/schema 面；route/签名在 pr6，sink-graph 在 pr7。\n## 依赖与 owner\n依赖 pr1、pr4；owner ccb_codex。"
+    },
+    {
+      "section_id": "pr6-l2-route-sig",
+      "order": 6,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr1-kernel-contract",
+        "pr4-classifier-l1-sink"
+      ],
+      "title": "L2-B：route/signature/shadow-route analyzer",
+      "summary": "Spring route inventory 查 shadow route，Java 方法签名 diff 辨破接口；自带红线 fixture。",
+      "spec_section_md": "## 任务概述\nL2 第二类 analyzer：接口契约面（route 与签名），是 API laundering 洞的专属验收面。\n## 任务分解\n- Spring route inventory + shadow-route 检测。\n- Java 方法签名 diff（改现有签名=破接口→full；加新端点=加法）。\n- 随包红线 fixture：shadow route、破现有签名 → 断言不得 lite。\n## 验收标准\n- shadow route 与破签名全部不判 lite；红线 fixture 随包通过。\n## 边界\n只做 route/签名面。\n## 依赖与 owner\n依赖 pr1、pr4；owner ccb_codex。"
+    },
+    {
+      "section_id": "pr7-l2-sink-graph",
+      "order": 7,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr1-kernel-contract",
+        "pr4-classifier-l1-sink"
+      ],
+      "title": "L2-C：sink-graph/MQ/config/auth/enum analyzer",
+      "summary": "调用图到 money-sink（间接写钱）、MQ/event/schedule sink、配置敏感项、权限注解、枚举状态机；自带红线 fixture。",
+      "spec_section_md": "## 任务概述\nL2 第三类 analyzer：间接写钱与杂项语义面，是 sink laundering 洞的专属验收面。\n## 任务分解\n- 调用图到 sink_manifest 标注的 sink；无法解析→standard 起步（不过度承诺调用图）。\n- MQ/event/listener/schedule sink + 配置敏感项（金额阈值）+ 权限认证注解 + 枚举/字典/状态机。\n- 随包红线 fixture：经 MQ/反射间接写钱、配置改金额阈值 → 断言不得 lite。\n## 验收标准\n- 间接写钱/敏感配置全部不判 lite；解析不了→standard；红线 fixture 随包通过。\n## 边界\n只做 sink-graph 及其余语义面。\n## 依赖与 owner\n依赖 pr1、pr4；owner ccb_codex。"
+    },
+    {
+      "section_id": "pr8-resolver",
+      "order": 8,
+      "priority": "high",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr1-kernel-contract",
+        "pr3-traceability-policy",
+        "pr4-classifier-l1-sink",
+        "pr5-l2-sql-schema",
+        "pr6-l2-route-sig",
+        "pr7-l2-sink-graph"
+      ],
+      "title": "collaboration.profile resolver",
+      "summary": "global.yaml 新 capability + 组装→option C 输出 + semantic_overrides 三型 + planned/actual 两次判定 + risk_envelope max/close + 写事件。",
+      "spec_section_md": "## 任务概述\n组装层：把 classifier（L1+L2）与既有信号合成 collaboration_profile，是整套规则的执行中枢。\n## 任务分解\n- global.yaml 新 capability collaboration.profile（governance_critical）。\n- resolver：既有信号 + touched_surfaces → ceremony_tier + 结构化字段（option C）。\n- semantic_overrides 三型：consult_only / consult_plus_decision_record / tier_floor。\n- planned + actual 两次判定；effective_tier = max(local, envelope open floor)；close 逻辑。\n- 写 collaboration_profile_decided / risk_envelope_updated 事件。\n## 验收标准\n- 端到端：给定 diff+信号输出正确档位与策略字段；红旗/hard-list 走 tier_floor 不只 consult；两次判定背离能升档；envelope 未关闭则下游不降。\n## 边界\n不改节点 manifest（pr9）；不改 classifier 内部（pr4-7）。\n## 依赖与 owner\n依赖 pr1/pr3/pr4/pr5/pr6/pr7；owner ccb_codex，capability 决策由 claude。"
+    },
+    {
+      "section_id": "pr9-node-wiring",
+      "order": 9,
+      "priority": "high",
+      "implementation_owner": "claude",
+      "include": true,
+      "dependencies": [
+        "pr8-resolver"
+      ],
+      "title": "7 节点接线 + always-on 文案修订",
+      "summary": "7 个 .node.md 声明式引用 collaboration.profile + 改'一律全套'旧文案，使各节点按 profile 调强度。",
+      "spec_section_md": "## 任务概述\n把 resolver 接到 7 个节点：声明式引用 + 修订 always-on 旧文案，让分级真正生效。\n## 任务分解\n- 7 节点 manifest 引用 collaboration.profile capability。\n- 改 always-on 文案（仪式/产物/验证三类约束按档位条件化）；sc 保持全档恒做。\n- 不降 governance_critical 语义。\n## 验收标准\n- Codex 跑 manifest lint（lint_state）+ simulate_node 通过；人读无\"一律全套\"残留；sc 仍恒做。\n## 边界\n只改 7 个 node manifest 文案/引用；不改 capability 定义（pr8）、不改 classifier。\n## 依赖与 owner\n依赖 pr8；owner claude（节点 manifest 写作 lane）；验收由 Codex 跑 lint/simulate 兜底。"
+    },
+    {
+      "section_id": "pr10-golden-integration",
+      "order": 10,
+      "priority": "medium",
+      "implementation_owner": "ccb_codex",
+      "include": true,
+      "dependencies": [
+        "pr5-l2-sql-schema",
+        "pr6-l2-route-sig",
+        "pr7-l2-sink-graph",
+        "pr8-resolver"
+      ],
+      "title": "golden 分布 + 集成测试",
+      "summary": "真实 25-需求 corpus golden 分布回归（约 35% full）+ 两次判定背离 + risk_envelope 关闭集成用例。",
+      "spec_section_md": "## 任务概述\n集成与回归：把单 analyzer 红线之上的\"整体分布\"与\"跨节点行为\"锁死。\n## 任务分解\n- golden 分布断言（约 35% full / 30% standard / 35% lite），偏离报警。\n- 两次判定：planned lite / actual 碰 money-sink → review 升档。\n- envelope：建表 surface full → 用表仅在 close_evidence 齐时可 lite。\n## 验收标准\n- golden 分布在阈值内；两次判定与 envelope 用例全过。\n## 边界\n只做集成/golden；单 analyzer 红线已随 pr5/pr6/pr7。\n## 依赖与 owner\n依赖 pr5/pr6/pr7/pr8；owner ccb_codex。"
+    }
+  ],
+  "requirement_id": "yhbwmdxilidcvp0eh4mcwhud",
+  "carrier_task_id": "yhbwmdxilidcvp0eh4mcwhud",
+  "review_history": [
+    {
+      "at": "2026-06-21T17:04:20.401Z",
+      "actor": "ai",
+      "action": "created"
+    },
+    {
+      "at": "2026-06-22T12:35:17.651Z",
+      "actor": "user",
+      "action": "status_changed"
+    },
+    {
+      "at": "2026-06-22T12:35:17.832Z",
+      "actor": "user",
+      "action": "status_changed"
+    },
+    {
+      "at": "2026-06-22T12:35:19.926Z",
+      "actor": "user",
+      "action": "status_changed"
+    }
+  ],
+  "approved_at": "2026-06-22T12:35:17.832Z",
+  "approved_by": "user",
+  "consumed_at": "2026-06-22T12:35:19.926Z",
+  "consumed_by": "ccb_claude",
+  "consumed_from_hash": "ae04a4ac75cf56695bcb0f1ca89e8eaed2681d6c23136a72b1f08921fa8390f8"
+}
