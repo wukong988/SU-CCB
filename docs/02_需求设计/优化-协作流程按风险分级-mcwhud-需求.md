@@ -2,7 +2,7 @@
 id: yhbwmdxilidcvp0eh4mcwhud
 title: "优化：协作流程按风险分级"
 doc_type: requirement
-status: planning
+status: delivered
 created: 2026-06-19T08:30:00.000Z
 analysis_input_hash: 7818974378933cdd37bb17e30a8f3a7130af372e067ca4fc18e14c2921330033
 analysis_applied_at: 2026-06-21T16:24:38.065Z
